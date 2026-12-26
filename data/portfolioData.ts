@@ -116,7 +116,7 @@ export const portfolioData: PortfolioData = {
     shortBio: "Full-Stack Developer with 2+ years of experience in the MERN stack (including internship) and 1+ year in .NET Core. Skilled in building scalable web applications, responsive UIs, and robust RESTful APIs. Proficient in MongoDB and MySQL with strong full-stack development expertise.",
     extendedBio: "Specialized in engineering enterprise-grade solutions across the entire lifecycle—from architecting .NET Core Web APIs and Angular modules to building real-time MERN applications integrated with OpenAI, WebSockets, and SSMS database optimization.",
     status: "SYSTEM READY // OPEN FOR FULL-STACK ROLES",
-    avatar: "/profile.png",
+    avatar: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/profile.png`,
     stats: {
       experienceYears: "2+ YRS",
       projectsCount: "2+ PROJ",

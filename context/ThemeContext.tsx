@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type ThemeMode = "cyan" | "purple";
+export type ThemeMode = "cyan" | "navy";
 
 export interface ThemeColors {
   bg: string;
@@ -30,17 +30,17 @@ export const THEME_PALETTES: Record<ThemeMode, ThemeColors> = {
     text: "#E6FBFF",
     muted: "#7FA9B3",
   },
-  purple: {
-    bg: "#050308",
-    bgSecondary: "#0B0713",
-    primary: "#A855F7",
-    secondary: "#8B5CF6",
-    light: "#C4B5FD",
-    deep: "#6D28D9",
-    accent: "#D946EF",
-    glow: "rgba(168, 85, 247, 0.40)",
-    text: "#F3EEFF",
-    muted: "#9A8FB5",
+  navy: {
+    bg: "#0B0C1E",
+    bgSecondary: "#131430",
+    primary: "#4F539E",
+    secondary: "#313470",
+    light: "#9AA0E0",
+    deep: "#1E204A",
+    accent: "#5D62B5",
+    glow: "rgba(79, 83, 158, 0.48)",
+    text: "#ECEEFB",
+    muted: "#9699B8",
   },
 };
 
@@ -69,7 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Read saved theme from localStorage or fallback to cyan
     const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-    const initialTheme: ThemeMode = saved === "purple" ? "purple" : "cyan";
+    const initialTheme: ThemeMode = saved === "navy" ? "navy" : "cyan";
     setThemeState(initialTheme);
     document.documentElement.setAttribute("data-theme", initialTheme);
     setIsLoaded(true);
@@ -82,7 +82,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleTheme = () => {
-    const next = theme === "cyan" ? "purple" : "cyan";
+    const next = theme === "cyan" ? "navy" : "cyan";
     setTheme(next);
   };
 

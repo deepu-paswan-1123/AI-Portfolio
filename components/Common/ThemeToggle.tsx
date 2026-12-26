@@ -19,7 +19,7 @@ export const ThemeToggle: React.FC = () => {
     <button
       onClick={handleToggle}
       data-cursor="theme"
-      aria-label={`Switch to ${isCyan ? "Purple" : "Cyan"} theme`}
+      aria-label={`Switch to ${isCyan ? "Navy Blue" : "Cyan"} theme`}
       className="group relative flex h-9 items-center gap-2 cut-corner-button border border-primary/50 bg-bg-secondary/80 px-3 py-1 text-xs backdrop-blur-md transition-all duration-300 hover:border-primary hover:shadow-[0_0_15px_var(--glow)] focus:outline-none"
     >
       {/* Active Color Dot */}
@@ -27,13 +27,13 @@ export const ThemeToggle: React.FC = () => {
         className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
           isCyan
             ? "bg-[#00E5FF] shadow-[0_0_8px_#00E5FF]"
-            : "bg-[#A855F7] shadow-[0_0_8px_#A855F7]"
+            : "bg-[#4F539E] shadow-[0_0_8px_#5D62B5]"
         }`}
       />
 
       {/* Label */}
       <span className="font-mono text-[11px] font-medium tracking-wider text-hud-text transition-colors group-hover:text-primary">
-        {isCyan ? "CYAN // 01" : "PURPLE // 02"}
+        {isCyan ? "CYAN // 01" : "NAVY // 02"}
       </span>
 
       {/* Subtle icon indicator */}

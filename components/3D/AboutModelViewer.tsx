@@ -1,62 +1,255 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useTheme } from "@/context/ThemeContext";
 import { useAudio } from "@/context/AudioContext";
 
+// 3D Full-Stack AI & API Architecture Core (Frontend / API / Database layers + orbiting data nodes)
 function InteractiveCyberMesh({
   wireframe,
   quality,
   themeMode,
-  onUpdateStats,
+  thetaXRef,
+  thetaYRef,
 }: {
   wireframe: boolean;
   quality: "auto" | "low" | "high";
-  themeMode: "cyan" | "purple";
-  onUpdateStats: (rotX: number, rotY: number) => void;
+  themeMode: "cyan" | "navy";
+  thetaXRef: React.RefObject<HTMLSpanElement | null>;
+  thetaYRef: React.RefObject<HTMLSpanElement | null>;
 }) {
-  const meshRef = useRef<THREE.Mesh>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+  const orbitRingRef = useRef<THREE.Group>(null);
+  const layerRefs = useRef<(THREE.Group | null)[]>([]);
+  const frameCounter = useRef(0);
+
   const targetColorRef = useRef(new THREE.Color("#00E5FF"));
   const currentColorRef = useRef(new THREE.Color("#00E5FF"));
 
-  const segments = quality === "low" ? 32 : quality === "high" ? 128 : 64;
+  const radialSegs = quality === "low" ? 16 : quality === "high" ? 48 : 32;
+  const sphereSegs = quality === "low" ? 10 : quality === "high" ? 24 : 16;
+
+  const primaryHex = themeMode === "navy" ? "#4F539E" : "#00E5FF";
+  const accentHex = themeMode === "navy" ? "#9AA0E0" : "#67E8F9";
 
   useEffect(() => {
-    if (themeMode === "purple") {
-      targetColorRef.current.set("#A855F7");
-    } else {
-      targetColorRef.current.set("#00E5FF");
-    }
-  }, [themeMode]);
+    targetColorRef.current.set(primaryHex);
+  }, [primaryHex]);
 
-  useFrame((_, delta) => {
+  const stackLayers = useMemo(
+    () => [
+      { y: 1.0, size: 2.0, height: 0.14, label: "UI" },
+      { y: 0.0, size: 1.7, height: 0.16, label: "API" },
+      { y: -1.0, size: 2.0, height: 0.14, label: "DB" },
+    ],
+    []
+  );
+
+  // Clean edge geometries (no diagonal triangles, no z-fighting)
+  const edgeGeometries = useMemo(() => {
+    return stackLayers.map((layer) => {
+      const box = new THREE.BoxGeometry(layer.size, layer.height, layer.size);
+      const edges = new THREE.EdgesGeometry(box);
+      box.dispose();
+      return edges;
+    });
+  }, [stackLayers]);
+
+  useEffect(() => {
+    return () => {
+      edgeGeometries.forEach((geo) => geo.dispose());
+    };
+  }, [edgeGeometries]);
+
+  const orbitNodes = useMemo(
+    () => [
+      { angle: 0, y: 0.3, radius: 1.95 },
+      { angle: (Math.PI * 2) / 3, y: -0.25, radius: 1.95 },
+      { angle: (Math.PI * 4) / 3, y: 0.15, radius: 1.95 },
+      { angle: Math.PI / 3, y: -0.5, radius: 1.95 },
+      { angle: Math.PI, y: 0.55, radius: 1.95 },
+    ],
+    []
+  );
+
+  const pillars = useMemo(
+    () => [
+      [-0.75, -0.75],
+      [0.75, -0.75],
+      [-0.75, 0.75],
+      [0.75, 0.75],
+    ],
+    []
+  );
+
+  useFrame((state, delta) => {
+    const t = state.clock.getElapsedTime();
     const lerpFactor = Math.min(delta * 4, 1);
     currentColorRef.current.lerp(targetColorRef.current, lerpFactor);
 
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.3;
-      onUpdateStats(
-        Number(meshRef.current.rotation.x.toFixed(2)),
-        Number(meshRef.current.rotation.y.toFixed(2))
-      );
+    if (groupRef.current) {
+      groupRef.current.rotation.y += delta * 0.25;
+      frameCounter.current += 1;
+      if (frameCounter.current % 6 === 0) {
+        if (thetaXRef.current) {
+          thetaXRef.current.textContent = `THETA_X: ${groupRef.current.rotation.x.toFixed(2)}`;
+        }
+        if (thetaYRef.current) {
+          thetaYRef.current.textContent = `THETA_Y: ${groupRef.current.rotation.y.toFixed(2)}`;
+        }
+      }
+    }
+
+    // Subtle symmetric vertical float for each architecture layer
+    layerRefs.current.forEach((layer, idx) => {
+      if (layer) {
+        const baseY = stackLayers[idx].y;
+        layer.position.y = baseY + Math.sin(t * 1.2 + idx * 0.9) * 0.05;
+      }
+    });
+
+    // Rotating central AI neural core
+    if (coreRef.current) {
+      coreRef.current.rotation.x += delta * 0.6;
+      coreRef.current.rotation.y -= delta * 0.8;
+    }
+
+    // Smooth centered counter-rotation for API/microservice orbit
+    if (orbitRingRef.current) {
+      orbitRingRef.current.rotation.y -= delta * 0.4;
     }
   });
 
   return (
-    <mesh ref={meshRef}>
-      <torusKnotGeometry args={[1.3, 0.45, segments, 24]} />
-      <meshStandardMaterial
-        color={currentColorRef.current}
-        emissive={currentColorRef.current}
-        emissiveIntensity={0.4}
-        wireframe={wireframe}
-        roughness={0.2}
-        metalness={0.8}
-      />
-    </mesh>
+    <group ref={groupRef} rotation={[0.25, 0.4, 0]}>
+      {/* 3-Tier Full-Stack Layers: UI / API / Database */}
+      {stackLayers.map((layer, idx) => (
+        <group
+          key={layer.label}
+          position={[0, layer.y, 0]}
+          ref={(el) => {
+            layerRefs.current[idx] = el;
+          }}
+        >
+          {/* Main translucent deck plate */}
+          <mesh>
+            <boxGeometry args={[layer.size, layer.height, layer.size]} />
+            <meshStandardMaterial
+              color={primaryHex}
+              emissive={primaryHex}
+              emissiveIntensity={wireframe ? 0.55 : 0.25}
+              wireframe={wireframe}
+              transparent
+              opacity={wireframe ? 0.85 : 0.35}
+              roughness={0.2}
+              metalness={0.85}
+            />
+          </mesh>
+
+          {/* Clean edge outline (zero z-fighting) */}
+          <lineSegments geometry={edgeGeometries[idx]}>
+            <lineBasicMaterial color={accentHex} transparent opacity={0.8} />
+          </lineSegments>
+
+          {/* Corner server/status indicator LEDs */}
+          {[
+            [-layer.size * 0.38, -layer.size * 0.38],
+            [layer.size * 0.38, -layer.size * 0.38],
+            [-layer.size * 0.38, layer.size * 0.38],
+            [layer.size * 0.38, layer.size * 0.38],
+          ].map(([cx, cz], ledIdx) => (
+            <mesh key={ledIdx} position={[cx, layer.height * 0.65, cz]}>
+              <sphereGeometry args={[0.05, sphereSegs, sphereSegs]} />
+              <meshBasicMaterial color={accentHex} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Vertical Data-Bus Pillars connecting the layers */}
+      {pillars.map(([px, pz], idx) => (
+        <mesh key={idx} position={[px, 0, pz]}>
+          <cylinderGeometry args={[0.02, 0.02, 2.0, 8]} />
+          <meshBasicMaterial
+            color={primaryHex}
+            transparent
+            opacity={0.55}
+            wireframe={wireframe}
+          />
+        </mesh>
+      ))}
+
+      {/* Database Cylinder Core on bottom tier */}
+      <mesh position={[0, -1.28, 0]}>
+        <cylinderGeometry args={[0.52, 0.52, 0.28, radialSegs]} />
+        <meshStandardMaterial
+          color={primaryHex}
+          emissive={primaryHex}
+          emissiveIntensity={0.4}
+          wireframe={wireframe}
+          transparent
+          opacity={0.7}
+          roughness={0.2}
+          metalness={0.85}
+        />
+      </mesh>
+
+      {/* Central AI Neural Core between API and UI layers */}
+      <mesh ref={coreRef} position={[0, 0.5, 0]}>
+        <octahedronGeometry args={[0.34, 0]} />
+        <meshStandardMaterial
+          color={accentHex}
+          emissive={primaryHex}
+          emissiveIntensity={0.95}
+          wireframe={wireframe}
+          roughness={0.15}
+          metalness={0.9}
+        />
+      </mesh>
+
+      {/* Orbiting API & Microservice Ring + Data Nodes */}
+      <group ref={orbitRingRef}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.95, 0.014, 12, radialSegs * 2]} />
+          <meshBasicMaterial color={primaryHex} transparent opacity={0.45} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2.5, Math.PI / 8, 0]}>
+          <torusGeometry args={[1.95, 0.011, 12, radialSegs * 2]} />
+          <meshBasicMaterial color={accentHex} transparent opacity={0.35} />
+        </mesh>
+
+        {orbitNodes.map((node, idx) => {
+          const x = Math.cos(node.angle) * node.radius;
+          const z = Math.sin(node.angle) * node.radius;
+          return (
+            <group key={idx} position={[x, node.y, z]}>
+              <mesh>
+                <icosahedronGeometry args={[0.1, 0]} />
+                <meshStandardMaterial
+                  color={accentHex}
+                  emissive={primaryHex}
+                  emissiveIntensity={0.9}
+                  wireframe={wireframe}
+                />
+              </mesh>
+              <mesh scale={1.5}>
+                <octahedronGeometry args={[0.095, 0]} />
+                <meshBasicMaterial
+                  color={primaryHex}
+                  wireframe
+                  transparent
+                  opacity={0.4}
+                />
+              </mesh>
+            </group>
+          );
+        })}
+      </group>
+    </group>
   );
 }
 
@@ -66,12 +259,9 @@ export const AboutModelViewer: React.FC = () => {
 
   const [quality, setQuality] = useState<"auto" | "low" | "high">("auto");
   const [wireframe, setWireframe] = useState(false);
-  const [rotStats, setRotStats] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
-
-  const handleStatsUpdate = (x: number, y: number) => {
-    setRotStats({ x, y });
-  };
+  const thetaXRef = useRef<HTMLSpanElement>(null);
+  const thetaYRef = useRef<HTMLSpanElement>(null);
 
   return (
     <div
@@ -84,7 +274,7 @@ export const AboutModelViewer: React.FC = () => {
           {/* Corner triangle mark */}
           <span className="text-primary font-mono text-xs">▲</span>
           <span className="font-mono text-xs font-bold tracking-wider text-hud-text">
-            SPATIAL CORE // HUD VIEWER
+            FULL-STACK ARCHITECTURE // AI CORE
           </span>
           <span className="hidden sm:inline-block cut-corner-button bg-primary/10 border border-primary/30 px-2 py-0.5 font-mono text-[9px] text-primary">
             SYSTEM ONLINE
@@ -146,7 +336,7 @@ export const AboutModelViewer: React.FC = () => {
         </div>
 
         <Canvas
-          camera={{ position: [0, 0, 4.8], fov: 50 }}
+          camera={{ position: [0, 0.1, 5.8], fov: 48 }}
           dpr={[1, quality === "high" ? 2 : 1.5]}
           gl={{ antialias: true, alpha: true }}
         >
@@ -162,7 +352,8 @@ export const AboutModelViewer: React.FC = () => {
             wireframe={wireframe}
             quality={quality}
             themeMode={theme}
-            onUpdateStats={handleStatsUpdate}
+            thetaXRef={thetaXRef}
+            thetaYRef={thetaYRef}
           />
         </Canvas>
 
@@ -178,9 +369,13 @@ export const AboutModelViewer: React.FC = () => {
       {/* Bottom Telemetry & Equalizer HUD Bar */}
       <div className="flex items-center justify-between border-t border-primary/20 bg-bg/80 px-4 py-2 text-[10px] font-mono text-hud-muted">
         {/* Telemetry data */}
-        <div className="flex items-center gap-4">
-          <span>THETA_X: {rotStats.x}</span>
-          <span>THETA_Y: {rotStats.y}</span>
+        <div className="flex items-center gap-4 tabular-nums">
+          <span ref={thetaXRef} className="inline-block min-w-[92px]">
+            THETA_X: 0.25
+          </span>
+          <span ref={thetaYRef} className="inline-block min-w-[92px]">
+            THETA_Y: 0.40
+          </span>
           <span className="hidden sm:inline text-primary">60 FPS // LOCKED</span>
         </div>
 

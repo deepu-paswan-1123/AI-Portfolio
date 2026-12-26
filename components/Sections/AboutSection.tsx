@@ -41,9 +41,9 @@ export const AboutSection: React.FC = () => {
               innerClassName="p-6 sm:p-7 flex flex-col gap-5"
             >
               {/* Futuristic Cyber Frame with User Portrait */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden cut-corner-14 border-2 border-primary/40 group shadow-[0_0_25px_rgba(0,229,255,0.15)] bg-bg-secondary">
+              <div className="relative aspect-[4/5] w-full overflow-hidden cut-corner-14 border-2 border-primary/40 group shadow-[0_0_25px_var(--glow)] bg-bg-secondary">
                 <Image
-                  src={aboutMe.avatar || "/profile.png"}
+                  src={aboutMe.avatar || `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/profile.png`}
                   alt={aboutMe.name}
                   fill
                   priority

@@ -41,7 +41,7 @@ export const HeroSection: React.FC = () => {
             >
               <div className="relative h-10 w-10 flex-none overflow-hidden cut-corner-button border border-primary/50 bg-bg-secondary shadow-[0_0_12px_var(--glow)]">
                 <Image
-                  src={aboutMe.avatar || "/profile.png"}
+                  src={aboutMe.avatar || `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/profile.png`}
                   alt={aboutMe.name}
                   fill
                   sizes="40px"

@@ -12,10 +12,12 @@ interface NodeProps {
   skill: SkillItem;
   position: [number, number, number];
   themeColor: THREE.Color;
+  labelColor: string;
+  outlineColor: string;
   onHover: (skill: SkillItem | null) => void;
 }
 
-function SkillNode({ skill, position, themeColor, onHover }: NodeProps) {
+function SkillNode({ skill, position, themeColor, labelColor, outlineColor, onHover }: NodeProps) {
   const [hovered, setHovered] = useState(false);
   const meshRef = useRef<THREE.Mesh>(null);
   const { playHover } = useAudio();
@@ -65,11 +67,11 @@ function SkillNode({ skill, position, themeColor, onHover }: NodeProps) {
         <Text
           position={[0, -0.45, 0]}
           fontSize={0.18}
-          color={hovered ? "#ffffff" : "#c4b5fd"}
+          color={hovered ? "#ffffff" : labelColor}
           anchorX="center"
           anchorY="middle"
           outlineWidth={0.015}
-          outlineColor="#020b0f"
+          outlineColor={outlineColor}
         >
           {skill.name}
         </Text>
@@ -120,15 +122,17 @@ function ConstellationOrbit({
   themeMode,
 }: {
   onHover: (s: SkillItem | null) => void;
-  themeMode: "cyan" | "purple";
+  themeMode: "cyan" | "navy";
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const targetColorRef = useRef(new THREE.Color("#00E5FF"));
   const currentColorRef = useRef(new THREE.Color("#00E5FF"));
+  const labelColor = themeMode === "navy" ? "#9AA0E0" : "#67E8F9";
+  const outlineColor = themeMode === "navy" ? "#0B0C1E" : "#020B0F";
 
   useEffect(() => {
-    if (themeMode === "purple") {
-      targetColorRef.current.set("#A855F7");
+    if (themeMode === "navy") {
+      targetColorRef.current.set("#4F539E");
     } else {
       targetColorRef.current.set("#00E5FF");
     }
@@ -166,6 +170,8 @@ function ConstellationOrbit({
           skill={skill}
           position={nodePositions[index]}
           themeColor={currentColorRef.current}
+          labelColor={labelColor}
+          outlineColor={outlineColor}
           onHover={onHover}
         />
       ))}

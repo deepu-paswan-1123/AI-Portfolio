@@ -5,7 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useTheme } from "@/context/ThemeContext";
 
-function HolographicCore({ themeMode }: { themeMode: "cyan" | "purple" }) {
+function HolographicCore({ themeMode }: { themeMode: "cyan" | "navy" }) {
   const outerGroupRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const wireframeCageRef = useRef<THREE.Mesh>(null);
@@ -20,9 +20,9 @@ function HolographicCore({ themeMode }: { themeMode: "cyan" | "purple" }) {
   const mousePos = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    if (themeMode === "purple") {
-      targetColorRef.current.set("#A855F7");
-      targetLightColorRef.current.set("#C4B5FD");
+    if (themeMode === "navy") {
+      targetColorRef.current.set("#4F539E");
+      targetLightColorRef.current.set("#9AA0E0");
     } else {
       targetColorRef.current.set("#00E5FF");
       targetLightColorRef.current.set("#67E8F9");

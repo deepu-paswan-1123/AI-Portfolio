@@ -49,8 +49,7 @@ export const RightRail: React.FC = () => {
 
   return (
     <aside
-      className="rail-right fixed top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col items-center select-none"
-      style={{ right: "var(--gutter)" }}
+      className="rail-right fixed right-0 top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col items-center select-none"
     >
       {/* Top indicator track — stops 16px before first item */}
       <div className="h-16 w-[1px] bg-gradient-to-b from-transparent via-primary/30 to-primary/70 mb-4" />

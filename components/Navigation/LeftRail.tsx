@@ -50,8 +50,7 @@ export const LeftRail: React.FC = () => {
 
   return (
     <aside
-      className="rail-left fixed top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col items-center select-none"
-      style={{ left: "var(--gutter)" }}
+      className="rail-left fixed left-0 top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col items-center select-none"
     >
       {/* Upper Glowing Vertical Line — stops 16px before icons */}
       <div className="h-20 w-[1px] bg-gradient-to-b from-transparent via-primary/40 to-primary/80 mb-4" />

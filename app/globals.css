@@ -2,7 +2,7 @@
 @config "../tailwind.config.ts";
 
 /* ----------------------------------------------------
-   DUAL THEME DEFINITIONS (CYAN & BLACK/PURPLE)
+   DUAL THEME DEFINITIONS (CYAN & NAVY BLUE)
 ---------------------------------------------------- */
 :root,
 html[data-theme="cyan"] {
@@ -35,29 +35,29 @@ html[data-theme="cyan"] {
   --font-mono: var(--font-mono, "JetBrains Mono", monospace);
 }
 
-html[data-theme="purple"] {
-  --bg: #050308;
-  --bg-rgb: 5 3 8;
-  --bg-2: #0B0713;
-  --bg-2-rgb: 11 7 19;
-  --primary: #A855F7;
-  --primary-rgb: 168 85 247;
-  --secondary: #8B5CF6;
-  --secondary-rgb: 139 92 246;
-  --light: #C4B5FD;
-  --light-rgb: 196 181 253;
-  --deep: #6D28D9;
-  --deep-rgb: 109 40 217;
-  --accent: #D946EF;
-  --accent-rgb: 217 70 239;
-  --glow: rgba(168, 85, 247, 0.40);
-  --glow-strong: rgba(168, 85, 247, 0.75);
-  --text: #F3EEFF;
-  --text-rgb: 243 238 255;
-  --muted: #9A8FB5;
-  --muted-rgb: 154 143 181;
-  --border: rgba(168, 85, 247, 0.22);
-  --border-strong: rgba(168, 85, 247, 0.55);
+html[data-theme="navy"] {
+  --bg: #0B0C1E;
+  --bg-rgb: 11 12 30;
+  --bg-2: #131430;
+  --bg-2-rgb: 19 20 48;
+  --primary: #4F539E;
+  --primary-rgb: 79 83 158;
+  --secondary: #313470;
+  --secondary-rgb: 49 52 112;
+  --light: #9AA0E0;
+  --light-rgb: 154 160 224;
+  --deep: #1E204A;
+  --deep-rgb: 30 32 74;
+  --accent: #5D62B5;
+  --accent-rgb: 93 98 181;
+  --glow: rgba(79, 83, 158, 0.48);
+  --glow-strong: rgba(93, 98, 181, 0.78);
+  --text: #ECEEFB;
+  --text-rgb: 236 238 251;
+  --muted: #9699B8;
+  --muted-rgb: 150 153 184;
+  --border: rgba(93, 98, 181, 0.30);
+  --border-strong: rgba(124, 130, 206, 0.65);
 }
 
 /* ----------------------------------------------------

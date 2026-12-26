@@ -101,7 +101,7 @@ export const CutCard: React.FC<CutCardProps> = ({
       {/* Outer Border Layer (1px border simulation via gradient + clip-path) */}
       <div
         style={clipPathStyle}
-        className={`p-[1px] transition-all duration-300 ${
+        className={`h-full p-[1px] transition-all duration-300 ${
           isHovered
             ? "bg-gradient-to-br from-primary via-primary-light to-primary-secondary shadow-[0_0_25px_var(--glow)]"
             : "bg-gradient-to-br from-primary/40 via-primary/10 to-primary/30"
@@ -110,7 +110,7 @@ export const CutCard: React.FC<CutCardProps> = ({
         {/* Inner Content Layer (with same clip-path and dark theme background) */}
         <div
           style={clipPathStyle}
-          className={`relative overflow-hidden bg-bg-secondary/90 backdrop-blur-xl p-6 transition-colors duration-300 ${innerClassName}`}
+          className={`relative flex h-full flex-col overflow-hidden bg-bg-secondary/90 backdrop-blur-xl p-6 transition-colors duration-300 ${innerClassName}`}
         >
           {/* Subtle Grid or Scanline texture */}
           {scanlines && (
@@ -154,7 +154,7 @@ export const CutCard: React.FC<CutCardProps> = ({
           )}
 
           {/* Main Card Content */}
-          <div className="relative z-10">{children}</div>
+          <div className="relative z-10 flex flex-1 flex-col">{children}</div>
 
           {/* Corner Notch Decorative Elements (Sci-Fi HUD marks) */}
           <div className="pointer-events-none absolute bottom-1 right-2 font-mono text-[8px] tracking-tighter text-primary/30 select-none">

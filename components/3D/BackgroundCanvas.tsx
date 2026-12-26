@@ -53,19 +53,13 @@ function ParticleField({ color }: { color: THREE.Color }) {
   );
 }
 
-// Floating Geometric Orbiters (Torus knot, Dodecahedron, Octahedron)
+// Floating Geometric Orbiters (Icosahedron, Octahedron)
 function FloatingGeometries({ color }: { color: THREE.Color }) {
-  const mesh1Ref = useRef<THREE.Mesh>(null);
   const mesh2Ref = useRef<THREE.Mesh>(null);
   const mesh3Ref = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
-    if (mesh1Ref.current) {
-      mesh1Ref.current.rotation.x += delta * 0.2;
-      mesh1Ref.current.rotation.y += delta * 0.3;
-      mesh1Ref.current.position.y = Math.sin(t * 0.8) * 0.4 + 2;
-    }
     if (mesh2Ref.current) {
       mesh2Ref.current.rotation.y += delta * 0.25;
       mesh2Ref.current.rotation.z += delta * 0.15;
@@ -80,19 +74,6 @@ function FloatingGeometries({ color }: { color: THREE.Color }) {
 
   return (
     <group>
-      {/* Mesh 1: Torus Knot Wireframe on Left */}
-      <mesh ref={mesh1Ref} position={[-6, 2, -4]}>
-        <torusKnotGeometry args={[1.2, 0.35, 100, 16]} />
-        <meshStandardMaterial
-          color={color}
-          wireframe
-          transparent
-          opacity={0.25}
-          emissive={color}
-          emissiveIntensity={0.3}
-        />
-      </mesh>
-
       {/* Mesh 2: Icosahedron on Right */}
       <mesh ref={mesh2Ref} position={[6.5, -2, -3]}>
         <icosahedronGeometry args={[1.5, 1]} />
@@ -123,16 +104,16 @@ function FloatingGeometries({ color }: { color: THREE.Color }) {
 }
 
 // Interactive Scroll-Driven Camera Controller & Theme Color Lerper
-function SceneRig({ themeMode }: { themeMode: "cyan" | "purple" }) {
+function SceneRig({ themeMode }: { themeMode: "cyan" | "navy" }) {
   const targetColorRef = useRef(new THREE.Color("#00E5FF"));
   const currentColorRef = useRef(new THREE.Color("#00E5FF"));
   const targetBgRef = useRef(new THREE.Color("#020B0F"));
   const currentBgRef = useRef(new THREE.Color("#020B0F"));
 
   useEffect(() => {
-    if (themeMode === "purple") {
-      targetColorRef.current.set("#A855F7");
-      targetBgRef.current.set("#050308");
+    if (themeMode === "navy") {
+      targetColorRef.current.set("#4F539E");
+      targetBgRef.current.set("#0B0C1E");
     } else {
       targetColorRef.current.set("#00E5FF");
       targetBgRef.current.set("#020B0F");
@@ -225,7 +206,7 @@ export const BackgroundCanvas: React.FC = () => {
         }}
         onCreated={({ scene }) => {
           scene.fog = new THREE.FogExp2(
-            theme === "purple" ? "#050308" : "#020B0F",
+            theme === "navy" ? "#0B0C1E" : "#020B0F",
             0.04
           );
         }}
