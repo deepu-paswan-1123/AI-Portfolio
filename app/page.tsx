@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Lenis from "lenis";
 import { LoadingScreen } from "@/components/Common/LoadingScreen";
+import { AmbientWeatherOverlay } from "@/components/Common/AmbientWeatherOverlay";
 import { BackgroundCanvas } from "@/components/3D/BackgroundCanvas";
 import { TopBar } from "@/components/Navigation/TopBar";
 import { LeftRail } from "@/components/Navigation/LeftRail";
@@ -56,6 +57,9 @@ export default function Home() {
 
       {/* Fixed Fullscreen 3D Background Canvas */}
       <BackgroundCanvas />
+
+      {/* Falling Petals, Snowflakes & Cool Mist Rain Overlay */}
+      <AmbientWeatherOverlay active={isLoaded} />
 
       {/* Main App Scaffolding */}
       <div

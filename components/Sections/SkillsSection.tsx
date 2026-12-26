@@ -17,14 +17,12 @@ import {
   Palette,
   LucideIcon,
 } from "lucide-react";
-import { SectionHeading } from "@/components/Common/SectionHeading";
-import { CutCard } from "@/components/Common/CutCard";
 import { SkillConstellation3D } from "@/components/3D/SkillConstellation3D";
 import { portfolioData, SkillItem } from "@/data/portfolioData";
 import { useAudio } from "@/context/AudioContext";
 
 const CATEGORIES = [
-  "ALL NODES",
+  "ALL",
   "Frontend & UI",
   "Backend & API",
   "Databases & Tools",
@@ -47,291 +45,337 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Palette,
 };
 
-function getTierInfo(proficiency: number): { label: string; colorClass: string } {
-  if (proficiency >= 95) {
-    return { label: "MASTER", colorClass: "text-emerald-400 border-emerald-400/40 bg-emerald-400/10" };
-  }
-  if (proficiency >= 92) {
-    return { label: "EXPERT", colorClass: "text-primary border-primary/40 bg-primary/10" };
-  }
-  return { label: "ADVANCED", colorClass: "text-primary-light border-primary-light/40 bg-primary-light/10" };
-}
+// Modern Circular Orbital Ring Gauge (NO flat bars, NO rectangular cards!)
+const OrbitalSkillGauge: React.FC<{
+  skill: SkillItem;
+  index: number;
+  isActive: boolean;
+  onHover: (s: SkillItem | null) => void;
+}> = ({ skill, index, isActive, onHover }) => {
+  const { playHover } = useAudio();
+  const Icon = ICON_MAP[skill.icon] || Cpu;
 
-function CircularGauge({ value, id }: { value: number; id: string }) {
-  const size = 56;
-  const strokeWidth = 4;
-  const radius = (size - strokeWidth) / 2;
+  const size = 86;
+  const stroke = 4.5;
+  const radius = (size - stroke * 2) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (value / 100) * circumference;
+  const offset = circumference - (skill.proficiency / 100) * circumference;
+
+  // Endpoint angle (in degrees) for the glowing orbiting tip dot
+  const tipAngle = (skill.proficiency / 100) * 360 - 90;
+  const gradId = `skill-ring-${index}-${skill.name.replace(/[^a-z0-9]/gi, "")}`;
 
   return (
-    <div className="relative flex items-center justify-center flex-none" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90 drop-shadow-[0_0_6px_var(--glow)]">
-        <defs>
-          <linearGradient id={`gauge-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--primary-deep)" />
-            <stop offset="50%" stopColor="var(--primary)" />
-            <stop offset="100%" stopColor="var(--primary-light)" />
-          </linearGradient>
-        </defs>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          className="text-primary/15"
-        />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={`url(#gauge-${id})`}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          whileInView={{ strokeDashoffset: offset }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: "easeOut" }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-[11px] font-bold text-primary leading-none tabular-nums">
-          {value}%
-        </span>
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.72, y: 18 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.7 }}
+      transition={{ duration: 0.38, delay: index * 0.035 }}
+      whileHover={{ scale: 1.12, y: -4 }}
+      onMouseEnter={() => {
+        playHover();
+        onHover(skill);
+      }}
+      onMouseLeave={() => onHover(null)}
+      className="group relative flex flex-col items-center justify-center py-2 cursor-pointer select-none"
+      style={{ transformStyle: "preserve-3d" }}
+    >
+      {/* Glowing Orbital Halo Behind Active Ring */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-3 h-20 w-20 rounded-full bg-primary/25 blur-xl transition-opacity duration-300 ${
+          isActive ? "opacity-100" : "opacity-0 group-hover:opacity-75"
+        }`}
+      />
+
+      {/* Dual-Ring SVG Radial Gauge */}
+      <div
+        className="relative flex items-center justify-center"
+        style={{ width: size, height: size }}
+      >
+        <svg
+          width={size}
+          height={size}
+          className={`-rotate-90 transition-all duration-300 ${
+            isActive ? "drop-shadow-[0_0_12px_var(--primary)]" : ""
+          }`}
+        >
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="var(--primary-deep, var(--deep))" />
+              <stop offset="55%" stopColor="var(--primary)" />
+              <stop offset="100%" stopColor="var(--light)" />
+            </linearGradient>
+          </defs>
+
+          {/* Outer Subtle Dashed Orbit Track */}
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius + 4}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            strokeDasharray="2 5"
+            className={`transition-colors duration-300 ${
+              isActive ? "text-primary/65" : "text-primary/20"
+            }`}
+          />
+
+          {/* Base Track */}
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={stroke}
+            className="text-primary/15"
+          />
+
+          {/* Animated Progress Arc */}
+          <motion.circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={`url(#${gradId})`}
+            strokeWidth={isActive ? stroke + 1 : stroke}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            whileInView={{ strokeDashoffset: offset }}
+            viewport={{ once: true }}
+            transition={{
+              duration: 1.0,
+              delay: index * 0.04,
+              ease: "easeOut",
+            }}
+          />
+        </svg>
+
+        {/* Glowing Tip Dot at End of Progress Arc */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            transform: `rotate(${tipAngle}deg)`,
+          }}
+        >
+          <span
+            className={`block mx-auto -mt-[1px] h-2 w-2 rounded-full transition-all duration-300 ${
+              isActive
+                ? "bg-white shadow-[0_0_12px_var(--primary)] scale-125"
+                : "bg-primary-light shadow-[0_0_6px_var(--primary)]"
+            }`}
+            style={{
+              marginTop: `${stroke - 1}px`,
+            }}
+          />
+        </div>
+
+        {/* Center Icon + Mastery % */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
+          <Icon
+            className={`h-4 w-4 transition-all duration-300 ${
+              isActive
+                ? "text-primary scale-110 drop-shadow-[0_0_8px_var(--primary)]"
+                : "text-primary/80"
+            }`}
+          />
+          <span
+            className={`font-mono text-[11px] font-black tabular-nums leading-none transition-colors ${
+              isActive ? "text-hud-text" : "text-primary"
+            }`}
+          >
+            {skill.proficiency}%
+          </span>
+        </div>
       </div>
-    </div>
+
+      {/* Clean Minimal Label Below Ring */}
+      <span
+        className={`mt-2 max-w-[120px] text-center font-display text-[11.5px] font-bold leading-tight transition-colors ${
+          isActive ? "text-primary" : "text-hud-text/90 group-hover:text-primary"
+        }`}
+      >
+        {skill.name}
+      </span>
+    </motion.div>
   );
-}
+};
 
 export const SkillsSection: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("ALL NODES");
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [hoveredSkill, setHoveredSkill] = useState<SkillItem | null>(null);
   const { playClick, playHover } = useAudio();
 
   const filteredSkills =
-    selectedCategory === "ALL NODES"
+    selectedCategory === "ALL"
       ? portfolioData.skills
       : portfolioData.skills.filter((s) => s.category === selectedCategory);
-
-  const totalSegments = 12;
 
   return (
     <section
       id="skills"
-      className="relative min-h-screen w-full py-24 px-6 md:px-12 lg:px-20 overflow-hidden"
+      className="relative min-h-screen w-full py-24 px-6 md:px-12 lg:px-20 overflow-hidden flex flex-col justify-center"
     >
-      <div className="max-w-7xl mx-auto">
-        <SectionHeading
-          number="02"
-          title="TECHNICAL EXPERTISE & 3D CLOUD"
-          subtitle="Explore the interactive 3D skill constellation below. Hover nodes or filter categories to inspect neural proficiency and tech stack capabilities."
-          badge="SPATIAL CAPABILITIES"
-        />
+      {/* Ambient Radial Halo behind the Open-Space 3D Sphere */}
+      <div className="pointer-events-none absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 h-[540px] w-[540px] rounded-full bg-primary/12 blur-[140px]" />
 
-        {/* 3D Orbiting Constellation Canvas + Live HUD Detail Overlay */}
-        <div className="relative mb-12 cut-corner-14 border border-primary/30 bg-bg-secondary/70 backdrop-blur-xl p-4 md:p-6 overflow-hidden">
-          {/* Top HUD status bar */}
-          <div className="flex items-center justify-between border-b border-primary/20 pb-3 mb-4">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs text-primary font-bold">
-                ORBITAL CONSTELLATION
-              </span>
-              <span className="font-mono text-[10px] text-hud-muted">
-                // {portfolioData.skills.length} ACTIVE NODES
-              </span>
-            </div>
+      <div className="relative z-10 max-w-7xl w-full mx-auto">
+        {/* ── TRUE 3D EXTRUDED DEPTH HEADING ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 24, rotateX: -20 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="mb-10 flex flex-col items-start"
+          style={{ perspective: "900px" }}
+        >
+          <div className="mb-3 inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.26em] text-primary uppercase">
+            <span className="h-2 w-2 rounded-full bg-primary animate-ping" />
+            <span>
+              02 // SPATIAL CAPABILITIES • {portfolioData.skills.length} NODES
+            </span>
+          </div>
 
-            {/* Hovered Skill HUD readout */}
-            <div className="font-mono text-xs text-primary">
-              {hoveredSkill ? (
-                <span className="animate-pulse">
-                  INSPECTING: {hoveredSkill.name} [{hoveredSkill.proficiency}%]
-                </span>
-              ) : (
-                <span className="text-hud-muted">HOVER NODE TO INSPECT</span>
-              )}
+          <motion.h2
+            animate={{
+              rotateY: [-2.5, 2.5, -2.5],
+              rotateX: [2, -2, 2],
+            }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            whileHover={{ scale: 1.03, rotateY: 0, rotateX: 0 }}
+            className="font-display font-black uppercase tracking-[0.04em] leading-[1.05] text-hud-text cursor-default select-none"
+            style={{
+              fontSize: "clamp(2rem, 5vw, 3.8rem)",
+              textShadow:
+                "0 1px 0 var(--primary-deep, var(--deep)), 0 2px 0 var(--primary-deep, var(--deep)), 0 3px 0 rgba(0,0,0,0.45), 0 4px 0 rgba(0,0,0,0.35), 0 12px 30px var(--glow)",
+              transformStyle: "preserve-3d",
+            }}
+          >
+            TECHNICAL EXPERTISE{" "}
+            <span className="text-primary">&amp; 3D CLOUD</span>
+          </motion.h2>
+
+          <p className="mt-3 max-w-2xl text-xs sm:text-sm text-hud-muted leading-relaxed">
+            Drag the floating 3D neural sphere to explore every technology in
+            real space, or hover any orbital dial to ignite its node live.
+          </p>
+        </motion.div>
+
+        {/* ── LEFT: BORDERLESS 3D CLOUD | RIGHT: 3D ORBITAL GAUGE CLUSTER ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* LEFT: Pure Open-Space Floating 3D Constellation (NO BOX!) */}
+          <div className="lg:col-span-6 relative flex flex-col items-center">
+            <SkillConstellation3D
+              onHoverSkill={setHoveredSkill}
+              selectedSkillName={hoveredSkill?.name || null}
+            />
+
+            {/* Floating Live HUD Readout beneath sphere */}
+            <div className="mt-2 min-h-[54px] flex flex-col items-center justify-center text-center px-4">
+              <AnimatePresence mode="wait">
+                {hoveredSkill ? (
+                  <motion.div
+                    key={hoveredSkill.name}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="font-display text-base sm:text-lg font-black text-primary tracking-wide">
+                      {hoveredSkill.name}{" "}
+                      <span className="font-mono text-xs text-hud-text">
+                        [{hoveredSkill.proficiency}%]
+                      </span>
+                    </div>
+                    <div className="font-mono text-[10.5px] text-hud-muted mt-0.5 max-w-md">
+                      {hoveredSkill.desc}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="hint"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="font-mono text-[10px] tracking-[0.25em] text-hud-muted uppercase"
+                  >
+                    ⇄ DRAG 3D SPHERE  •  HOVER ANY ORBITAL DIAL
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
-          {/* 3D Skill Constellation Canvas */}
-          <SkillConstellation3D onHoverSkill={setHoveredSkill} />
-
-          {/* Hover Detail Floating HUD Box */}
-          <AnimatePresence>
-            {hoveredSkill && (
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 15 }}
-                className="absolute bottom-6 left-6 right-6 md:right-auto md:w-80 pointer-events-none"
-              >
-                <div className="cut-corner-button border border-primary bg-bg/95 p-4 shadow-[0_0_20px_var(--glow)]">
-                  <div className="flex items-center justify-between text-xs font-mono text-primary mb-1">
-                    <span>{hoveredSkill.category}</span>
-                    <span>{hoveredSkill.proficiency}% MASTERY</span>
-                  </div>
-                  <h4 className="font-display text-base font-bold text-hud-text">
-                    {hoveredSkill.name}
-                  </h4>
-                  <p className="mt-1 text-xs text-hud-muted">
-                    {hoveredSkill.desc}
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Category Filters Bar with Live Counts */}
-        <div className="flex flex-wrap items-center gap-2.5 mb-10">
-          {CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat;
-            const count =
-              cat === "ALL NODES"
-                ? portfolioData.skills.length
-                : portfolioData.skills.filter((s) => s.category === cat).length;
-
-            return (
-              <button
-                key={cat}
-                onClick={() => {
-                  playClick();
-                  setSelectedCategory(cat);
-                }}
-                onMouseEnter={playHover}
-                data-cursor="filter"
-                className={`group flex items-center gap-2 cut-corner-button px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-all duration-200 ${
-                  isActive
-                    ? "border border-primary bg-primary text-bg font-bold shadow-[0_0_15px_var(--glow)]"
-                    : "border border-primary/25 bg-bg-secondary/80 text-hud-muted hover:border-primary/60 hover:text-hud-text"
-                }`}
-              >
-                <span>{cat}</span>
-                <span
-                  className={`px-1.5 py-0.5 text-[9px] rounded-sm tabular-nums ${
-                    isActive
-                      ? "bg-bg/20 text-bg font-bold"
-                      : "bg-primary/10 text-primary"
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Upgraded Telemetry Skills Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredSkills.map((skill, index) => {
-              const IconComponent = ICON_MAP[skill.icon] || Cpu;
-              const tier = getTierInfo(skill.proficiency);
-              const nodeId = String(index + 1).padStart(2, "0");
-              const filledSegments = Math.round(
-                (skill.proficiency / 100) * totalSegments
-              );
-              const capabilityTags = skill.desc
-                .split(",")
-                .map((item) => item.trim())
-                .filter(Boolean);
-
-              return (
-                <motion.div
-                  key={skill.name}
-                  layout
-                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.35, delay: index * 0.03 }}
-                  onMouseEnter={() => {
-                    playHover();
-                    setHoveredSkill(skill);
-                  }}
-                  onMouseLeave={() => setHoveredSkill(null)}
-                  className="h-full"
-                >
-                  <CutCard
-                    label={`NODE // ${nodeId}`}
-                    badge={skill.category}
-                    cutSize={14}
-                    className="h-full transition-transform duration-300 hover:-translate-y-1"
-                    innerClassName="p-5 sm:p-6"
+          {/* RIGHT: Category Tabs + Open-Space Floating Circular Orbital Gauges (NO BARS, NO CARDS!) */}
+          <div
+            className="lg:col-span-6 flex flex-col"
+            style={{ perspective: "1000px" }}
+          >
+            {/* Minimal Underline Filter Tabs */}
+            <div className="mb-6 flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-2 border-b border-primary/20 pb-3">
+              {CATEGORIES.map((cat) => {
+                const isActive = selectedCategory === cat;
+                const shortLabel =
+                  cat === "Architecture & Soft Skills"
+                    ? "Soft Skills"
+                    : cat === "Databases & Tools"
+                    ? "Databases"
+                    : cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      setSelectedCategory(cat);
+                    }}
+                    onMouseEnter={playHover}
+                    className={`relative pb-1 font-mono text-[10.5px] font-bold uppercase tracking-wider transition-colors ${
+                      isActive
+                        ? "text-primary"
+                        : "text-hud-muted hover:text-hud-text"
+                    }`}
                   >
-                    {/* Header Row: Glowing Icon + Name + Tier + Circular Proficiency Gauge */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="relative flex h-12 w-12 flex-none items-center justify-center cut-corner-button border border-primary/40 bg-primary/10 text-primary shadow-[0_0_15px_var(--glow)] transition-all duration-300 group-hover:bg-primary group-hover:text-bg group-hover:shadow-[0_0_20px_var(--glow)]">
-                          <IconComponent className="h-5 w-5" />
-                        </div>
+                    {shortLabel}
+                    {isActive && (
+                      <motion.span
+                        layoutId="skillFilterLine"
+                        className="absolute left-0 right-0 -bottom-[13px] h-[2px] bg-primary shadow-[0_0_12px_var(--primary)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-                        <div className="min-w-0">
-                          <h3 className="font-display text-base sm:text-lg font-bold text-hud-text leading-tight group-hover:text-primary transition-colors">
-                            {skill.name}
-                          </h3>
-                          <div className="mt-1.5 flex items-center gap-1.5">
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 border cut-corner-button font-mono text-[9px] font-bold tracking-widest ${tier.colorClass}`}
-                            >
-                              <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-                              {tier.label}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <CircularGauge value={skill.proficiency} id={nodeId} />
-                    </div>
-
-                    {/* Capability Tags Chips */}
-                    <div className="flex flex-wrap content-start gap-1.5 py-4 flex-1">
-                      {capabilityTags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2 py-1 border border-primary/20 bg-bg/70 text-[10px] font-mono text-hud-muted leading-snug rounded-sm transition-colors duration-200 group-hover:border-primary/40 group-hover:text-hud-text"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Bottom Segmented Cyber Power Meter */}
-                    <div className="mt-auto pt-3 border-t border-primary/15">
-                      <div className="flex items-center justify-between font-mono text-[9px] tracking-widest text-hud-muted mb-1.5">
-                        <span>NEURAL SYNC</span>
-                        <span className="text-primary font-bold">
-                          {filledSegments}/{totalSegments} BLOCKS
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-12 gap-1">
-                        {Array.from({ length: totalSegments }).map((_, segIdx) => {
-                          const isFilled = segIdx < filledSegments;
-                          return (
-                            <div
-                              key={segIdx}
-                              className={`h-2 transition-all duration-500 ${
-                                isFilled
-                                  ? "bg-gradient-to-t from-primary-deep via-primary to-primary-light shadow-[0_0_8px_var(--glow)]"
-                                  : "bg-primary/10 border border-primary/15"
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </CutCard>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
+            {/* Floating Circular Orbital Gauges Cluster */}
+            <motion.div
+              layout
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 justify-items-center"
+            >
+              <AnimatePresence mode="popLayout">
+                {filteredSkills.map((skill, idx) => (
+                  <OrbitalSkillGauge
+                    key={skill.name}
+                    skill={skill}
+                    index={idx}
+                    isActive={hoveredSkill?.name === skill.name}
+                    onHover={setHoveredSkill}
+                  />
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { portfolioData } from "@/data/portfolioData";
-import { HeroScene } from "@/components/3D/HeroScene";
+import { ParticlePortrait3D } from "@/components/3D/ParticlePortrait3D";
 import { useAudio } from "@/context/AudioContext";
 import Image from "next/image";
 
@@ -29,9 +29,9 @@ export const HeroSection: React.FC = () => {
 
       {/* Hero content container: clears the side rails on desktop (1024px+) by >= 48px */}
       <div className="hero-content-container relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left Column: Staggered Typography, Tagline, CTAs & Stats */}
-          <div className="lg:col-span-7 flex flex-col items-start">
+          <div className="lg:col-span-6 xl:col-span-7 flex flex-col items-start justify-center">
             {/* 1. Status Badge & Operator Avatar (24px space before Name) */}
             <motion.div
               initial={{ opacity: 0, y: -15 }}
@@ -56,20 +56,111 @@ export const HeroSection: React.FC = () => {
               </div>
             </motion.div>
 
-            {/* 2. Main Display Heading "ALEX RIVERA" (20px space before Subtitle) */}
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 }}
-              className="mb-5 font-display font-bold uppercase tracking-[0.02em] text-hud-text leading-[0.95]"
-              style={{ fontSize: "clamp(3rem, 8vw, 7.5rem)" }}
-            >
-              {aboutMe.name.split(" ")[0]}
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary-light to-primary-secondary glow-text">
-                {aboutMe.name.split(" ")[1] || "RIVERA"}
-              </span>
-            </motion.h1>
+            {/* 2. Main Display Heading — Animated Letter-by-Letter + Continuous Shimmer */}
+            <div className="relative mb-5">
+              <h1
+                className="font-display font-bold uppercase tracking-[0.03em] leading-[0.98] select-none"
+                style={{ fontSize: "clamp(3rem, 7.5vw, 6.8rem)" }}
+                aria-label={aboutMe.name}
+              >
+                {/* First Name: DEEPU */}
+                <span className="inline-flex flex-wrap">
+                  {(aboutMe.name.split(" ")[0] || "DEEPU").split("").map((char, idx) => (
+                    <motion.span
+                      key={`first-${idx}`}
+                      initial={{ opacity: 0, y: 36, rotateX: -75 }}
+                      animate={{
+                        opacity: 1,
+                        y: [0, -5, 0],
+                        rotateX: 0,
+                      }}
+                      transition={{
+                        opacity: { duration: 0.45, delay: 0.1 + idx * 0.06 },
+                        rotateX: { duration: 0.55, delay: 0.1 + idx * 0.06 },
+                        y: {
+                          duration: 3.2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 0.8 + idx * 0.16,
+                        },
+                      }}
+                      whileHover={{
+                        scale: 1.16,
+                        y: -10,
+                        color: "var(--primary)",
+                        textShadow: "0 0 28px var(--glow-strong)",
+                        transition: { type: "spring", stiffness: 420, damping: 14 },
+                      }}
+                      className="inline-block text-hud-text cursor-default"
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                </span>
+
+                <br />
+
+                {/* Last Name: PASWAN with Flowing Neon Gradient Shimmer */}
+                <span className="inline-flex flex-wrap">
+                  {(aboutMe.name.split(" ")[1] || "PASWAN").split("").map((char, idx) => (
+                    <motion.span
+                      key={`last-${idx}`}
+                      initial={{ opacity: 0, y: 36, rotateX: -75 }}
+                      animate={{
+                        opacity: 1,
+                        y: [0, -6, 0],
+                        rotateX: 0,
+                        backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+                      }}
+                      transition={{
+                        opacity: { duration: 0.45, delay: 0.36 + idx * 0.06 },
+                        rotateX: { duration: 0.55, delay: 0.36 + idx * 0.06 },
+                        y: {
+                          duration: 3.4,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 1.0 + idx * 0.16,
+                        },
+                        backgroundPosition: {
+                          duration: 5,
+                          repeat: Infinity,
+                          ease: "linear",
+                          delay: idx * 0.1,
+                        },
+                      }}
+                      whileHover={{
+                        scale: 1.18,
+                        y: -10,
+                        filter: "drop-shadow(0 0 24px var(--primary))",
+                        transition: { type: "spring", stiffness: 420, damping: 14 },
+                      }}
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(120deg, var(--primary) 0%, var(--light) 35%, #ffffff 50%, var(--primary) 70%, var(--secondary) 100%)",
+                        backgroundSize: "220% auto",
+                      }}
+                      className="inline-block text-transparent bg-clip-text glow-text cursor-default"
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                </span>
+              </h1>
+
+              {/* Animated Laser Beam Accent Line under Name */}
+              <div className="relative mt-3 h-[2px] w-44 sm:w-64 overflow-hidden bg-primary/20 rounded-full">
+                <motion.div
+                  animate={{ x: ["-100%", "220%"] }}
+                  transition={{
+                    duration: 2.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    repeatDelay: 0.6,
+                  }}
+                  className="h-full w-1/2 bg-gradient-to-r from-transparent via-primary-light to-transparent shadow-[0_0_12px_var(--primary)]"
+                />
+              </div>
+            </div>
 
             {/* 3. Subtitle / Role (12px space before Location line) */}
             <motion.div
@@ -103,130 +194,157 @@ export const HeroSection: React.FC = () => {
               {aboutMe.tagline}
             </motion.p>
 
-            {/* 6. Hero Buttons Row (48px space before Stats) */}
+            {/* 6. Hero Buttons Row — Continuous Shimmer & Living Motion */}
             <motion.div
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.55 }}
               className="mb-12 flex flex-wrap items-center gap-5 w-full sm:w-auto"
             >
-              {/* Primary Cut-Corner CTA */}
-              <button
+              {/* Primary Cut-Corner CTA with Sweeping Shimmer & Bouncing Arrow */}
+              <motion.button
                 onClick={() => handleScrollTo("projects")}
                 onMouseEnter={() => {
                   playHover();
                   playLaser();
                 }}
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                animate={{
+                  boxShadow: [
+                    "0 0 12px var(--glow)",
+                    "0 0 28px var(--primary)",
+                    "0 0 12px var(--glow)",
+                  ],
+                }}
+                transition={{
+                  boxShadow: {
+                    duration: 2.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  },
+                }}
                 data-cursor="explore"
-                className="btn btn--primary group w-full sm:w-auto"
+                className="btn btn--primary group relative overflow-hidden w-full sm:w-auto"
               >
                 <div className="btn__backdrop" />
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ x: ["-130%", "230%"] }}
+                  transition={{
+                    duration: 2.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    repeatDelay: 0.8,
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent z-20"
+                />
                 <span className="relative z-10 flex items-center gap-[14px]">
                   EXPLORE PROJECTS
-                  <svg
-                    className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1"
+                  <motion.svg
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="h-[18px] w-[18px]"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.5"
                   >
                     <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
+                  </motion.svg>
                 </span>
-              </button>
+              </motion.button>
 
-              {/* Secondary Cut-Corner CTA */}
-              <button
+              {/* Secondary Cut-Corner CTA with Subtle Breathing Glow */}
+              <motion.button
                 onClick={() => handleScrollTo("contact")}
                 onMouseEnter={playHover}
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                animate={{
+                  y: [0, -2, 0],
+                }}
+                transition={{
+                  y: {
+                    duration: 3.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  },
+                }}
                 data-cursor="contact"
                 className="btn btn--secondary w-full sm:w-auto"
               >
                 <div className="btn__backdrop" />
                 <span className="relative z-10">INITIALIZE CONTACT</span>
-              </button>
+              </motion.button>
             </motion.div>
 
-            {/* 7. Dynamic Stat Metrics Row (Baseline aligned, nowrap stats) */}
+            {/* 7. Dynamic Stat Metrics Row — Living Wave Motion + Proper Fit */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.7 }}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 w-full pt-8 border-t border-primary/15"
+              className="flex flex-wrap gap-3 sm:gap-3.5 w-full pt-7 border-t border-primary/15"
             >
-              <div className="flex flex-col justify-end">
-                <div
-                  className="font-display font-bold text-primary whitespace-nowrap leading-none"
-                  style={{ fontSize: "clamp(1.5rem, 2.6vw, 2.5rem)" }}
+              {[
+                { value: aboutMe.stats.experienceYears, label: "EXPERIENCE" },
+                { value: aboutMe.stats.projectsCount, label: "PRODUCTION" },
+                { value: aboutMe.stats.certificatesCount, label: "VERIFIED CERTS" },
+                { value: aboutMe.stats.awardsCount, label: "ACADEMIC MERIT" },
+              ].map((stat, idx) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{
+                    opacity: 1,
+                    y: [0, -5, 0],
+                  }}
+                  transition={{
+                    opacity: { duration: 0.4, delay: 0.75 + idx * 0.08 },
+                    y: {
+                      duration: 3.0,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                      delay: idx * 0.35,
+                    },
+                  }}
+                  whileHover={{ y: -8, scale: 1.05 }}
+                  className="relative overflow-hidden flex-1 min-w-[138px] max-w-[195px] cut-corner-button border border-primary/30 bg-bg-secondary/65 px-3.5 py-3 backdrop-blur-md transition-colors hover:border-primary hover:shadow-[0_0_20px_var(--glow)]"
                 >
-                  {aboutMe.stats.experienceYears}
-                </div>
-                <div className="font-mono text-[10px] tracking-[0.14em] text-hud-muted uppercase mt-2">
-                  EXPERIENCE
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-end">
-                <div
-                  className="font-display font-bold text-primary whitespace-nowrap leading-none"
-                  style={{ fontSize: "clamp(1.5rem, 2.6vw, 2.5rem)" }}
-                >
-                  {aboutMe.stats.projectsCount}
-                </div>
-                <div className="font-mono text-[10px] tracking-[0.14em] text-hud-muted uppercase mt-2">
-                  PRODUCTION
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-end">
-                <div
-                  className="font-display font-bold text-primary whitespace-nowrap leading-none"
-                  style={{ fontSize: "clamp(1.5rem, 2.6vw, 2.5rem)" }}
-                >
-                  {aboutMe.stats.certificatesCount}
-                </div>
-                <div className="font-mono text-[10px] tracking-[0.14em] text-hud-muted uppercase mt-2">
-                  VERIFIED CERTS
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-end">
-                <div
-                  className="font-display font-bold text-primary whitespace-nowrap leading-none"
-                  style={{ fontSize: "clamp(1.5rem, 2.6vw, 2.5rem)" }}
-                >
-                  {aboutMe.stats.awardsCount}
-                </div>
-                <div className="font-mono text-[10px] tracking-[0.14em] text-hud-muted uppercase mt-2">
-                  ACADEMIC MERIT
-                </div>
-              </div>
+                  {/* Animated Top Light Shine Line */}
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ x: ["-100%", "220%"] }}
+                    transition={{
+                      duration: 3.2,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                      delay: idx * 0.6,
+                      repeatDelay: 1.2,
+                    }}
+                    className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-1/2 bg-gradient-to-r from-transparent via-primary-light to-transparent shadow-[0_0_8px_var(--primary)]"
+                  />
+                  <div
+                    className="font-display font-bold text-primary whitespace-nowrap leading-none tabular-nums"
+                    style={{ fontSize: "clamp(1.08rem, 1.55vw, 1.55rem)" }}
+                  >
+                    {stat.value}
+                  </div>
+                  <div className="font-mono text-[9px] tracking-[0.12em] text-hud-muted uppercase mt-2 whitespace-nowrap">
+                    {stat.label}
+                  </div>
+                </motion.div>
+              ))}
             </motion.div>
           </div>
 
-          {/* Right Column: Interactive 3D Hero Object + Rotating Circular Text Badge */}
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[420px] md:min-h-[500px]">
-            {/* 3D Holographic Core Canvas */}
-            <HeroScene />
-
-            {/* Rotating Circular Text Badge */}
-            <div className="pointer-events-none absolute bottom-4 right-8 sm:bottom-8 sm:right-12 h-28 w-28 sm:h-32 sm:w-32 animate-spin-slow">
-              <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
-                <path
-                  id="circlePath"
-                  d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                  fill="transparent"
-                />
-                <text className="font-mono text-[7.5px] uppercase tracking-[2.5px] fill-primary">
-                  <textPath href="#circlePath" startOffset="0%">
-                    • DISCOVER WORK • EXPLORE 3D • IMMERSIVE HUD
-                  </textPath>
-                </text>
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" />
-              </div>
-            </div>
+          {/* Right Column: Full-Height Standing 3D Dot Portrait Hologram */}
+          <div className="lg:col-span-6 xl:col-span-5 lg:self-stretch relative flex items-center justify-center min-h-[500px] sm:min-h-[590px] lg:min-h-[670px]">
+            <ParticlePortrait3D />
           </div>
         </div>
       </div>

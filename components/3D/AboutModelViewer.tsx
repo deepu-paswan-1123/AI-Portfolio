@@ -255,9 +255,8 @@ function InteractiveCyberMesh({
 
 export const AboutModelViewer: React.FC = () => {
   const { theme } = useTheme();
-  const { isMuted, playHover, playClick } = useAudio();
+  const { playHover, playClick } = useAudio();
 
-  const [quality, setQuality] = useState<"auto" | "low" | "high">("auto");
   const [wireframe, setWireframe] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const thetaXRef = useRef<HTMLSpanElement>(null);
@@ -266,139 +265,58 @@ export const AboutModelViewer: React.FC = () => {
   return (
     <div
       data-cursor="drag"
-      className="group relative flex flex-col overflow-hidden cut-corner-14 border border-primary/40 bg-bg-secondary/90 backdrop-blur-2xl shadow-[0_0_30px_rgba(0,0,0,0.6)]"
+      className="relative flex flex-col items-center justify-center w-full h-full select-none"
     >
-      {/* Top Framed HUD Bar */}
-      <div className="flex flex-wrap items-center justify-between border-b border-primary/20 bg-bg/80 px-4 py-2.5">
-        <div className="flex items-center gap-3">
-          {/* Corner triangle mark */}
-          <span className="text-primary font-mono text-xs">▲</span>
-          <span className="font-mono text-xs font-bold tracking-wider text-hud-text">
-            FULL-STACK ARCHITECTURE // AI CORE
-          </span>
-          <span className="hidden sm:inline-block cut-corner-button bg-primary/10 border border-primary/30 px-2 py-0.5 font-mono text-[9px] text-primary">
-            SYSTEM ONLINE
-          </span>
-        </div>
-
-        {/* Quality & Wireframe Controls */}
-        <div className="flex items-center gap-2">
-          {/* Wireframe button */}
-          <button
-            onClick={() => {
-              playClick();
-              setWireframe(!wireframe);
-            }}
-            onMouseEnter={playHover}
-            className={`cut-corner-button px-2.5 py-1 font-mono text-[10px] transition-all ${
-              wireframe
-                ? "bg-primary text-bg font-bold shadow-[0_0_10px_var(--glow)]"
-                : "border border-primary/30 bg-bg-secondary text-hud-muted hover:border-primary"
-            }`}
-          >
-            {wireframe ? "WIREFRAME: ON" : "SOLID"}
-          </button>
-
-          {/* Quality selector */}
-          <div className="flex items-center gap-1 font-mono text-[10px] text-hud-muted">
-            <span className="hidden md:inline">RES:</span>
-            {(["auto", "low", "high"] as const).map((q) => (
-              <button
-                key={q}
-                onClick={() => {
-                  playClick();
-                  setQuality(q);
-                }}
-                onMouseEnter={playHover}
-                className={`cut-corner-button px-2 py-0.5 uppercase transition-all ${
-                  quality === q
-                    ? "border border-primary bg-primary/20 text-primary font-bold shadow-[0_0_8px_var(--glow)]"
-                    : "text-hud-muted hover:text-hud-text"
-                }`}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 3D Canvas Drag Container */}
+      {/* Pure Mid-Air Floating 3D Canvas — Zero Bars, Zero Borders, Zero Boxes */}
       <div
-        className="relative h-[320px] sm:h-[380px] w-full cursor-grab active:cursor-grabbing select-none"
+        className="relative w-full h-[380px] sm:h-[460px] md:h-[520px] cursor-grab active:cursor-grabbing"
         onMouseDown={() => setIsDragging(true)}
         onMouseUp={() => setIsDragging(false)}
+        onMouseLeave={() => setIsDragging(false)}
       >
-        {/* Subtle HUD Crosshairs and Scanlines */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
-          <div className="h-[1px] w-48 bg-primary" />
-          <div className="absolute h-48 w-[1px] bg-primary" />
-        </div>
-
         <Canvas
-          camera={{ position: [0, 0.1, 5.8], fov: 48 }}
-          dpr={[1, quality === "high" ? 2 : 1.5]}
+          camera={{ position: [0, 0.1, 5.2], fov: 46 }}
+          dpr={[1, 1.5]}
           gl={{ antialias: true, alpha: true }}
         >
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[5, 5, 5]} intensity={1.5} />
-          <pointLight position={[-5, -5, -2]} intensity={1} />
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[5, 5, 5]} intensity={1.7} />
+          <pointLight position={[-5, -5, -2]} intensity={1.1} />
           <OrbitControls
             enableZoom={false}
             enablePan={false}
-            rotateSpeed={0.8}
+            rotateSpeed={0.85}
           />
           <InteractiveCyberMesh
             wireframe={wireframe}
-            quality={quality}
+            quality="auto"
             themeMode={theme}
             thetaXRef={thetaXRef}
             thetaYRef={thetaYRef}
           />
         </Canvas>
-
-        {/* Drag Hint Overlay */}
-        <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded border border-primary/20 bg-bg/80 px-2.5 py-1 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-ping" />
-          <span className="font-mono text-[9px] tracking-wider text-hud-muted uppercase">
-            {isDragging ? "ORBITING MESH" : "DRAG / TOUCH TO ROTATE 3D MESH"}
-          </span>
-        </div>
       </div>
 
-      {/* Bottom Telemetry & Equalizer HUD Bar */}
-      <div className="flex items-center justify-between border-t border-primary/20 bg-bg/80 px-4 py-2 text-[10px] font-mono text-hud-muted">
-        {/* Telemetry data */}
-        <div className="flex items-center gap-4 tabular-nums">
-          <span ref={thetaXRef} className="inline-block min-w-[92px]">
-            THETA_X: 0.25
-          </span>
-          <span ref={thetaYRef} className="inline-block min-w-[92px]">
-            THETA_Y: 0.40
-          </span>
-          <span className="hidden sm:inline text-primary">60 FPS // LOCKED</span>
-        </div>
-
-        {/* Animated Equalizer Bars */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[9px] text-primary">AUDIO_SYNC</span>
-          <div className="flex items-end gap-[2px] h-3">
-            {[1, 2, 3, 4, 5].map((bar) => (
-              <span
-                key={bar}
-                className={`w-[2px] bg-primary transition-all duration-300 ${
-                  !isMuted
-                    ? "animate-pulse"
-                    : "opacity-40"
-                }`}
-                style={{
-                  height: !isMuted ? `${(bar * 5) % 12 + 4}px` : "3px",
-                  animationDelay: `${bar * 120}ms`,
-                }}
-              />
-            ))}
-          </div>
-        </div>
+      {/* Tiny Minimal Floating Control Pill (No Header/Footer Strip) */}
+      <div className="mt-2 flex items-center gap-3">
+        <span className="font-mono text-[10px] tracking-[0.22em] text-primary/90 uppercase">
+          {isDragging ? "ORBITING..." : "⇄ DRAG TO ROTATE"}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            playClick();
+            setWireframe((w) => !w);
+          }}
+          onMouseEnter={playHover}
+          className={`rounded-full px-3.5 py-1 font-mono text-[10px] font-bold tracking-widest uppercase transition-all ${
+            wireframe
+              ? "bg-primary text-bg shadow-[0_0_16px_var(--glow)]"
+              : "border border-primary/50 bg-bg/70 text-primary backdrop-blur-md hover:bg-primary/20"
+          }`}
+        >
+          {wireframe ? "WIREFRAME" : "SOLID"}
+        </button>
       </div>
     </div>
   );

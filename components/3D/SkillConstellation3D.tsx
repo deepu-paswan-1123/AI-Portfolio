@@ -2,7 +2,7 @@
 
 import React, { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Text, Float } from "@react-three/drei";
+import { Text, Float, Billboard, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useTheme } from "@/context/ThemeContext";
 import { portfolioData, SkillItem } from "@/data/portfolioData";
@@ -14,25 +14,39 @@ interface NodeProps {
   themeColor: THREE.Color;
   labelColor: string;
   outlineColor: string;
+  isSelected: boolean;
   onHover: (skill: SkillItem | null) => void;
 }
 
-function SkillNode({ skill, position, themeColor, labelColor, outlineColor, onHover }: NodeProps) {
+function SkillNode({
+  skill,
+  position,
+  themeColor,
+  labelColor,
+  outlineColor,
+  isSelected,
+  onHover,
+}: NodeProps) {
   const [hovered, setHovered] = useState(false);
+  const active = hovered || isSelected;
   const meshRef = useRef<THREE.Mesh>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
   const { playHover } = useAudio();
 
   useFrame((_, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.x += delta * (hovered ? 1.5 : 0.4);
-      meshRef.current.rotation.y += delta * (hovered ? 1.5 : 0.6);
+      meshRef.current.rotation.x += delta * (active ? 1.8 : 0.45);
+      meshRef.current.rotation.y += delta * (active ? 1.8 : 0.65);
+    }
+    if (ringRef.current) {
+      ringRef.current.rotation.z += delta * 1.4;
     }
   });
 
   return (
-    <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
+    <Float speed={1.8} rotationIntensity={0.25} floatIntensity={0.35}>
       <group position={position}>
-        {/* Central Geometric Node */}
+        {/* Central Glowing Gem Node */}
         <mesh
           ref={meshRef}
           onPointerOver={(e) => {
@@ -46,41 +60,51 @@ function SkillNode({ skill, position, themeColor, labelColor, outlineColor, onHo
             onHover(null);
           }}
         >
-          <octahedronGeometry args={[hovered ? 0.35 : 0.22, 0]} />
+          <octahedronGeometry args={[active ? 0.32 : 0.2, 0]} />
           <meshStandardMaterial
-            color={hovered ? "#ffffff" : themeColor}
+            color={active ? "#ffffff" : themeColor}
             emissive={themeColor}
-            emissiveIntensity={hovered ? 1.5 : 0.6}
-            roughness={0.1}
+            emissiveIntensity={active ? 1.8 : 0.75}
+            roughness={0.15}
+            metalness={0.5}
           />
         </mesh>
 
-        {/* Outer Orbiting Ring on Hover */}
-        {hovered && (
-          <mesh>
-            <ringGeometry args={[0.45, 0.48, 32]} />
-            <meshBasicMaterial color={themeColor} side={THREE.DoubleSide} />
-          </mesh>
+        {/* Camera-Facing Pulse Ring on Hover/Select */}
+        {active && (
+          <Billboard>
+            <mesh ref={ringRef}>
+              <ringGeometry args={[0.42, 0.47, 32]} />
+              <meshBasicMaterial
+                color={themeColor}
+                side={THREE.DoubleSide}
+                transparent
+                opacity={0.9}
+              />
+            </mesh>
+          </Billboard>
         )}
 
-        {/* Skill Text Label */}
-        <Text
-          position={[0, -0.45, 0]}
-          fontSize={0.18}
-          color={hovered ? "#ffffff" : labelColor}
-          anchorX="center"
-          anchorY="middle"
-          outlineWidth={0.015}
-          outlineColor={outlineColor}
-        >
-          {skill.name}
-        </Text>
+        {/* Billboard ensures text NEVER mirrors backwards when orbiting! */}
+        <Billboard position={[0, -0.46, 0]}>
+          <Text
+            fontSize={active ? 0.23 : 0.17}
+            color={active ? "#ffffff" : labelColor}
+            anchorX="center"
+            anchorY="middle"
+            outlineWidth={0.02}
+            outlineColor={outlineColor}
+            fontWeight={active ? 700 : 500}
+          >
+            {skill.name}
+          </Text>
+        </Billboard>
       </group>
     </Float>
   );
 }
 
-// Connected Constellation Lines
+// Connected Neural Constellation Lines
 function ConstellationLines({
   positions,
   color,
@@ -95,22 +119,25 @@ function ConstellationLines({
         const dist = new THREE.Vector3(...positions[i]).distanceTo(
           new THREE.Vector3(...positions[j])
         );
-        if (dist < 4.2) {
+        if (dist < 4.0) {
           points.push(new THREE.Vector3(...positions[i]));
           points.push(new THREE.Vector3(...positions[j]));
         }
       }
     }
-    const geom = new THREE.BufferGeometry().setFromPoints(points);
-    return geom;
+    return new THREE.BufferGeometry().setFromPoints(points);
   }, [positions]);
+
+  useEffect(() => {
+    return () => lineGeometry.dispose();
+  }, [lineGeometry]);
 
   return (
     <lineSegments geometry={lineGeometry}>
       <lineBasicMaterial
         color={color}
         transparent
-        opacity={0.25}
+        opacity={0.28}
         blending={THREE.AdditiveBlending}
       />
     </lineSegments>
@@ -119,12 +146,15 @@ function ConstellationLines({
 
 function ConstellationOrbit({
   onHover,
+  selectedSkillName,
   themeMode,
 }: {
   onHover: (s: SkillItem | null) => void;
+  selectedSkillName?: string | null;
   themeMode: "cyan" | "navy";
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
   const targetColorRef = useRef(new THREE.Color("#00E5FF"));
   const currentColorRef = useRef(new THREE.Color("#00E5FF"));
   const labelColor = themeMode === "navy" ? "#9AA0E0" : "#67E8F9";
@@ -141,12 +171,12 @@ function ConstellationOrbit({
   const nodePositions = useMemo<[number, number, number][]>(() => {
     const total = portfolioData.skills.length;
     return portfolioData.skills.map((_, i) => {
-      const phi = Math.acos(-1 + (2 * i) / total);
+      const phi = Math.acos(-1 + (2 * (i + 0.5)) / total);
       const theta = Math.sqrt(total * Math.PI) * phi;
-      const radius = 3.2;
+      const radius = 3.0;
       return [
         radius * Math.cos(theta) * Math.sin(phi),
-        radius * Math.sin(theta) * Math.sin(phi) * 0.7,
+        radius * Math.sin(theta) * Math.sin(phi) * 0.85,
         radius * Math.cos(phi),
       ];
     });
@@ -157,13 +187,32 @@ function ConstellationOrbit({
     currentColorRef.current.lerp(targetColorRef.current, lerpFactor);
 
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.15;
+      groupRef.current.rotation.y += delta * 0.14;
+    }
+    if (coreRef.current) {
+      coreRef.current.rotation.x -= delta * 0.2;
+      coreRef.current.rotation.y += delta * 0.25;
     }
   });
 
   return (
     <group ref={groupRef}>
-      <ConstellationLines positions={nodePositions} color={currentColorRef.current} />
+      {/* Subtle Inner Glowing Wireframe Core Sphere */}
+      <mesh ref={coreRef}>
+        <icosahedronGeometry args={[1.35, 1]} />
+        <meshBasicMaterial
+          color={currentColorRef.current}
+          wireframe
+          transparent
+          opacity={0.14}
+        />
+      </mesh>
+
+      <ConstellationLines
+        positions={nodePositions}
+        color={currentColorRef.current}
+      />
+
       {portfolioData.skills.map((skill, index) => (
         <SkillNode
           key={skill.name}
@@ -172,6 +221,7 @@ function ConstellationOrbit({
           themeColor={currentColorRef.current}
           labelColor={labelColor}
           outlineColor={outlineColor}
+          isSelected={selectedSkillName === skill.name}
           onHover={onHover}
         />
       ))}
@@ -181,20 +231,30 @@ function ConstellationOrbit({
 
 export const SkillConstellation3D: React.FC<{
   onHoverSkill: (skill: SkillItem | null) => void;
-}> = ({ onHoverSkill }) => {
+  selectedSkillName?: string | null;
+}> = ({ onHoverSkill, selectedSkillName }) => {
   const { theme } = useTheme();
 
   return (
-    <div className="relative h-[360px] md:h-[440px] w-full cursor-grab active:cursor-grabbing">
+    <div className="relative h-[380px] sm:h-[460px] lg:h-[520px] w-full cursor-grab active:cursor-grabbing">
       <Canvas
-        camera={{ position: [0, 0, 6.8], fov: 45 }}
+        camera={{ position: [0, 0, 7.6], fov: 44 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
       >
-        <ambientLight intensity={0.7} />
-        <pointLight position={[6, 6, 6]} intensity={1.5} />
+        <ambientLight intensity={0.8} />
+        <pointLight position={[6, 6, 6]} intensity={1.6} />
         <pointLight position={[-6, -6, -6]} intensity={1} />
-        <ConstellationOrbit onHover={onHoverSkill} themeMode={theme} />
+        <OrbitControls
+          enableZoom={false}
+          enablePan={false}
+          rotateSpeed={0.7}
+        />
+        <ConstellationOrbit
+          onHover={onHoverSkill}
+          selectedSkillName={selectedSkillName}
+          themeMode={theme}
+        />
       </Canvas>
     </div>
   );
