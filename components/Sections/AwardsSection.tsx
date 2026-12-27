@@ -321,18 +321,74 @@ export const AwardsSection: React.FC = () => {
                       </span>
                       <span className="text-hud-muted">//</span>
                       <span className="text-hud-muted">{item.category}</span>
-                      <span className="cut-corner-button border border-primary/50 bg-primary/15 px-2 py-0.5 font-bold text-primary">
-                        {item.badge}
-                      </span>
+                      <motion.span
+                        animate={{
+                          boxShadow: [
+                            "0 0 0px transparent",
+                            "0 0 14px var(--glow)",
+                            "0 0 0px transparent",
+                          ],
+                        }}
+                        transition={{
+                          duration: 2.8,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: idx * 0.35,
+                        }}
+                        className="relative overflow-hidden cut-corner-button border border-primary/50 bg-primary/15 px-2 py-0.5 font-bold text-primary"
+                      >
+                        <motion.span
+                          aria-hidden="true"
+                          animate={{ x: ["-140%", "220%"] }}
+                          transition={{
+                            duration: 3.2,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                            delay: idx * 0.45,
+                            repeatDelay: 1.4,
+                          }}
+                          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                        />
+                        <span className="relative z-10">{item.badge}</span>
+                      </motion.span>
                     </div>
 
-                    <h3
-                      className={`font-display text-lg sm:text-2xl font-black transition-colors duration-300 leading-tight ${
-                        isHovered ? "text-primary" : "text-hud-text"
+                    {/* Engraved Trophy Heading — Crisp Solid White + Smooth Moving Wave Animation */}
+                    <motion.h3
+                      initial={{ opacity: 0.9, x: isLeft ? -16 : 16 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, ease: "easeOut" }}
+                      whileHover={{ scale: 1.03 }}
+                      className={`font-display text-lg sm:text-2xl font-black text-hud-text leading-tight cursor-default origin-left ${
+                        isLeft ? "md:origin-right" : ""
                       }`}
                     >
-                      {item.title}
-                    </h3>
+                      {item.title.split(" ").map((word, wIdx) => (
+                        <motion.span
+                          key={`${item.id}-hw-${wIdx}`}
+                          animate={{
+                            y: [0, -3.5, 0],
+                            textShadow: [
+                              "0 0 0px rgba(255,255,255,0)",
+                              isHovered
+                                ? "0 0 18px rgba(255,255,255,0.55)"
+                                : "0 0 12px rgba(255,255,255,0.28)",
+                              "0 0 0px rgba(255,255,255,0)",
+                            ],
+                          }}
+                          transition={{
+                            duration: 2.8,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                            delay: idx * 0.22 + wIdx * 0.14,
+                          }}
+                          className="inline-block mr-[0.28em] text-hud-text"
+                        >
+                          {word}
+                        </motion.span>
+                      ))}
+                    </motion.h3>
 
                     <div className="mt-1 font-mono text-xs text-primary/85 font-semibold">
                       {item.organization}

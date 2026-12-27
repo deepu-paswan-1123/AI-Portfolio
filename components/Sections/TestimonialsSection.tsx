@@ -238,25 +238,79 @@ export const TestimonialsSection: React.FC = () => {
                 ))}
               </div>
 
-              {/* Huge Open Typography Quote */}
+              {/* Huge Open Typography Quote — Live Word-by-Word Reveal + Rolling Spotlight Wave */}
               <blockquote
-                className="font-display font-semibold leading-[1.35] text-hud-text max-w-3xl"
+                className="font-display font-semibold leading-[1.35] text-hud-text max-w-3xl flex flex-wrap justify-center gap-x-[0.3em] gap-y-0.5"
                 style={{ fontSize: "clamp(1.15rem, 2.5vw, 1.95rem)" }}
               >
-                &ldquo;{active.quote}&rdquo;
+                <span className="text-primary">&ldquo;</span>
+                {active.quote.split(" ").map((word, wIdx) => (
+                  <motion.span
+                    key={`${active.id}-w-${wIdx}`}
+                    initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                    animate={{
+                      opacity: [0.78, 1, 0.78],
+                      y: 0,
+                      filter: "blur(0px)",
+                      textShadow: [
+                        "0 0 0px transparent",
+                        "0 0 18px var(--glow)",
+                        "0 0 0px transparent",
+                      ],
+                    }}
+                    transition={{
+                      opacity: {
+                        duration: 3.4,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        delay: wIdx * 0.08,
+                      },
+                      y: { duration: 0.4, delay: wIdx * 0.03 },
+                      filter: { duration: 0.4, delay: wIdx * 0.03 },
+                      textShadow: {
+                        duration: 3.4,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        delay: wIdx * 0.08,
+                      },
+                    }}
+                    className="inline-block"
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+                <span className="text-primary">&rdquo;</span>
               </blockquote>
 
-              {/* Minimal Signature Line */}
+              {/* Minimal Signature Line with Gleaming Author Name */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-xs sm:text-sm">
-                <span className="h-[1px] w-6 bg-primary" />
-                <span className="font-bold text-primary uppercase tracking-wider">
+                <motion.span
+                  animate={{ scaleX: [0.6, 1.15, 0.6] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="h-[1px] w-6 bg-primary origin-right"
+                />
+                <motion.span
+                  animate={{
+                    textShadow: [
+                      "0 0 0px transparent",
+                      "0 0 14px var(--glow)",
+                      "0 0 0px transparent",
+                    ],
+                  }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  className="font-bold text-primary uppercase tracking-wider"
+                >
                   {active.author}
-                </span>
+                </motion.span>
                 <span className="text-hud-muted">//</span>
                 <span className="text-hud-muted">
                   {active.role}, {active.company}
                 </span>
-                <span className="h-[1px] w-6 bg-primary" />
+                <motion.span
+                  animate={{ scaleX: [0.6, 1.15, 0.6] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="h-[1px] w-6 bg-primary origin-left"
+                />
               </div>
 
               {/* Thin Animated Countdown Beam */}

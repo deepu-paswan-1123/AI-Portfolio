@@ -136,40 +136,99 @@ const CREDENTIALS: CredentialItem[] = [
   },
 ];
 
-// Word-by-word looping loader heading ("CERTIFICATES" → "&" → "ACCREDITATIONS")
+// Unique Hologram-Seal Stamp + Skew Ribbon + Rotating Emblem + Watermark Ripple Heading
+// (Distinct from Hero float, About bob, Skills 3D tilt, Projects shutter-boot/slot-roll, Testimonials sine wave, Awards scramble, Contact laser-tracking)
 const WordByWordHeading: React.FC = () => {
-  const words = ["CERTIFICATES", "&", "ACCREDITATIONS"];
+  const accChars = "ACCREDITATIONS".split("");
   return (
     <h2
       aria-label="CERTIFICATES & ACCREDITATIONS"
-      className="font-display font-black uppercase tracking-[0.04em] leading-[1.08] flex flex-wrap items-center gap-x-3 gap-y-1"
+      className="font-display font-black uppercase tracking-[0.04em] leading-[1.12] flex flex-wrap items-center gap-x-3.5 gap-y-2 select-none"
       style={{ fontSize: "clamp(1.8rem, 4vw, 3.1rem)" }}
     >
-      {words.map((word, idx) => (
-        <motion.span
-          key={word}
-          initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{
-            duration: 0.5,
-            delay: idx * 0.25,
-            ease: "easeOut",
-          }}
-          className={
-            word === "&"
-              ? "text-primary drop-shadow-[0_0_16px_var(--primary)]"
-              : "text-transparent bg-clip-text bg-gradient-to-r from-hud-text via-primary-light to-primary glow-text"
-          }
-        >
-          {word}
-        </motion.span>
-      ))}
+      {/* CERTIFICATES — Diagonal Skew Entrance + Solid Crisp White + Moving Light Glow */}
       <motion.span
-        animate={{ opacity: [1, 0, 1] }}
-        transition={{ duration: 0.9, repeat: Infinity }}
-        className="inline-block h-[0.82em] w-[3px] bg-primary shadow-[0_0_12px_var(--primary)]"
-      />
+        initial={{ opacity: 0.9, x: -24, skewX: -14 }}
+        whileInView={{ opacity: 1, x: 0, skewX: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="relative inline-block overflow-hidden"
+      >
+        <motion.span
+          animate={{
+            y: [0, -3, 0],
+            textShadow: [
+              "0 0 0px rgba(255,255,255,0)",
+              "0 0 22px rgba(255,255,255,0.45)",
+              "0 0 0px rgba(255,255,255,0)",
+            ],
+          }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+          className="inline-block text-hud-text"
+        >
+          CERTIFICATES
+        </motion.span>
+      </motion.span>
+
+      {/* & — Spinning Accreditation Hologram Seal Emblem */}
+      <motion.span
+        initial={{ opacity: 1, scale: 0.6, rotate: -180 }}
+        whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.14 }}
+        className="relative inline-flex h-[1.12em] w-[1.12em] items-center justify-center shrink-0"
+      >
+        <motion.span
+          aria-hidden="true"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
+          className="absolute inset-0 rounded-full border border-dashed border-primary/80 shadow-[0_0_16px_var(--glow)]"
+        />
+        <motion.span
+          aria-hidden="true"
+          animate={{ rotate: -360 }}
+          transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+          className="absolute inset-[14%] rounded-[4px] border border-primary-light/60"
+        />
+        <span className="relative text-[0.68em] font-black text-hud-text drop-shadow-[0_0_12px_var(--primary)]">
+          &amp;
+        </span>
+      </motion.span>
+
+      {/* ACCREDITATIONS — Solid Crisp White + Continuous Domino ScaleY Ripple */}
+      <motion.span
+        initial={{ opacity: 0.9, x: 24 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="inline-flex items-baseline flex-wrap"
+      >
+        {accChars.map((ch, idx) => (
+          <motion.span
+            key={`acc-${idx}`}
+            animate={{
+              scaleY: [1, 1.18, 0.94, 1],
+              textShadow: [
+                "0 0 0px rgba(255,255,255,0)",
+                "0 0 18px var(--primary)",
+                "0 0 6px var(--glow)",
+                "0 0 0px rgba(255,255,255,0)",
+              ],
+            }}
+            transition={{
+              duration: 2.6,
+              repeat: Infinity,
+              repeatDelay: 1.4,
+              ease: "easeInOut",
+              delay: idx * 0.08,
+            }}
+            whileHover={{ scaleY: 1.3 }}
+            className="inline-block origin-bottom text-hud-text cursor-default"
+          >
+            {ch}
+          </motion.span>
+        ))}
+      </motion.span>
     </h2>
   );
 };
@@ -480,16 +539,78 @@ export const CertificatesSection: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="mt-1.5 font-display text-lg sm:text-2xl font-black text-hud-text leading-tight">
+                <motion.h3
+                  initial={{ opacity: 1, y: 8 }}
+                  animate={{
+                    opacity: 1,
+                    y: [0, -2, 0],
+                    textShadow: [
+                      "0 0 0px rgba(255,255,255,0)",
+                      "0 0 16px rgba(255,255,255,0.32)",
+                      "0 0 0px rgba(255,255,255,0)",
+                    ],
+                  }}
+                  transition={{
+                    y: { duration: 3.0, repeat: Infinity, ease: "easeInOut" },
+                    textShadow: { duration: 3.0, repeat: Infinity, ease: "easeInOut" },
+                  }}
+                  className="mt-1.5 font-display text-lg sm:text-2xl font-black text-hud-text leading-tight"
+                >
                   {activeDoc.title}
-                </h3>
+                </motion.h3>
 
-                <div className="mt-2 inline-block cut-corner-button border border-primary/40 bg-primary/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-primary">
-                  {activeDoc.highlight}
-                </div>
+                <motion.div
+                  animate={{
+                    boxShadow: [
+                      "0 0 0px transparent",
+                      "0 0 16px var(--glow)",
+                      "0 0 0px transparent",
+                    ],
+                  }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative mt-2 inline-block overflow-hidden cut-corner-button border border-primary/50 bg-primary/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-primary"
+                >
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ x: ["-140%", "220%"] }}
+                    transition={{
+                      duration: 2.8,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                      repeatDelay: 1.0,
+                    }}
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                  />
+                  <span className="relative z-10">{activeDoc.highlight}</span>
+                </motion.div>
 
-                <p className="mt-2.5 font-mono text-xs text-hud-muted leading-relaxed">
-                  {activeDoc.details}
+                <p className="mt-2.5 font-mono text-xs text-hud-muted leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  {activeDoc.details.split("•").map((part, pIdx, arr) => (
+                    <motion.span
+                      key={`${activeDoc.id}-d-${pIdx}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.08 + pIdx * 0.06 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <span className="hover:text-hud-text transition-colors">
+                        {part.trim()}
+                      </span>
+                      {pIdx < arr.length - 1 && (
+                        <motion.span
+                          animate={{ opacity: [0.35, 1, 0.35] }}
+                          transition={{
+                            duration: 2,
+                            repeat: Infinity,
+                            delay: pIdx * 0.25,
+                          }}
+                          className="text-primary"
+                        >
+                          •
+                        </motion.span>
+                      )}
+                    </motion.span>
+                  ))}
                 </p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-3">
