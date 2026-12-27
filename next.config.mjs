@@ -4,7 +4,8 @@ const basePath = isGithubPages ? "/AI-Portfolio" : "";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-  output: "export",
+  // Keep static export strictly for GitHub Pages CI; Vercel runs full Next.js server + API routes!
+  ...(isGithubPages ? { output: "export" } : {}),
   basePath,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,

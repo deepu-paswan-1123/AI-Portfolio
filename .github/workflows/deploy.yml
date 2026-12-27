@@ -31,7 +31,9 @@ jobs:
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
       - name: Build static site with Next.js
-        run: npm run build
+        run: |
+          rm -rf app/api
+          npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

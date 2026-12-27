@@ -270,6 +270,7 @@ export function getActiveApiKey(overrideKey?: string): string {
 
 /**
  * Transcribe recorded audio using Groq Whisper (auto-detects Hindi, English, and Hinglish accurately).
+ * Uses user's browser key if supplied, otherwise calls the secure server-side /api/transcribe proxy on Vercel.
  */
 export async function transcribeAudioWithGroq(
   audioBlob: Blob,
@@ -277,46 +278,65 @@ export async function transcribeAudioWithGroq(
   overrideKey?: string
 ): Promise<string> {
   const apiKey = getActiveApiKey(overrideKey);
-  if (!apiKey || !apiKey.startsWith("gsk_")) {
-    throw new Error("Groq API key required for Whisper transcription.");
-  }
-
   const ext = audioBlob.type.includes("mp4")
     ? "mp4"
     : audioBlob.type.includes("ogg")
     ? "ogg"
     : "webm";
+
   const formData = new FormData();
   formData.append("file", audioBlob, `recording.${ext}`);
-  formData.append("model", "whisper-large-v3-turbo");
   if (langHint) {
     formData.append("language", langHint);
   }
-  formData.append(
-    "prompt",
-    "Deepu Paswan, B.Tech, CGPA, 10th, 12th, marksheet, PiZone, Urbanchat, Apprido, MERN, .NET Core, Hindi and English."
-  );
 
-  const response = await fetch(
-    "https://api.groq.com/openai/v1/audio/transcriptions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: formData,
-    }
-  );
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "");
-    throw new Error(
-      `Transcription failed (${response.status}): ${errText.slice(0, 180) || response.statusText}`
+  // Direct call only when user provides their own Groq key in browser
+  if (apiKey && apiKey.startsWith("gsk_")) {
+    formData.append("model", "whisper-large-v3-turbo");
+    formData.append(
+      "prompt",
+      "Deepu Paswan, B.Tech, CGPA, 10th, 12th, marksheet, PiZone, Urbanchat, Apprido, MERN, .NET Core, Hindi and English."
     );
+
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/audio/transcriptions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      throw new Error(
+        `Transcription failed (${response.status}): ${errText.slice(0, 180) || response.statusText}`
+      );
+    }
+
+    const data = await response.json();
+    return (data?.text || "").trim();
   }
 
-  const data = await response.json();
-  return (data?.text || "").trim();
+  // Secure server-side proxy on Vercel / local Next.js server (zero key exposed in browser!)
+  if (BASE_PATH === "") {
+    const response = await fetch("/api/transcribe", {
+      method: "POST",
+      body: formData,
+    });
+    if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      throw new Error(
+        `Transcription failed (${response.status}): ${errText.slice(0, 180) || response.statusText}`
+      );
+    }
+    const data = await response.json();
+    return (data?.text || "").trim();
+  }
+
+  throw new Error("Groq API key required for Whisper transcription.");
 }
 
 export async function askDeepuGrokAI(
@@ -324,7 +344,43 @@ export async function askDeepuGrokAI(
   history: ChatTurn[] = [],
   overrideKey?: string
 ): Promise<AIResponse> {
-  const apiKey = getActiveApiKey(overrideKey);
+  const browserKey =
+    overrideKey?.trim() ||
+    (typeof window !== "undefined"
+      ? (window.localStorage.getItem(GROK_STORAGE_KEY) || "").trim()
+      : "");
+
+  // When no browser BYO key is set, prefer the secure server-side /api/ai route on Vercel / localhost
+  if (!browserKey && BASE_PATH === "") {
+    try {
+      const proxyRes = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: userQuery, history: history.slice(-10) }),
+      });
+      if (proxyRes.ok) {
+        const proxyData = await proxyRes.json();
+        if (typeof proxyData?.answer === "string" && proxyData.answer.trim()) {
+          return {
+            answer: proxyData.answer.trim(),
+            category: "general",
+            confidence: 0.99,
+            source: proxyData.source === "groq" ? "groq" : "grok",
+          };
+        }
+      } else if (proxyRes.status !== 404 && proxyRes.status !== 503) {
+        const errData = await proxyRes.json().catch(() => ({}));
+        throw new Error(errData?.error || `API error (${proxyRes.status})`);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith("API error (")) {
+        throw err;
+      }
+      // Fall through to local KB if static host or server route unavailable
+    }
+  }
+
+  const apiKey = browserKey || getActiveApiKey(overrideKey);
 
   // If no API key is configured, use the strict local knowledge base fallback
   if (!apiKey) {

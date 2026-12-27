@@ -58,6 +58,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [hasApiKey, setHasApiKey] = useState(false);
   const [activeProvider, setActiveProvider] = useState<"grok" | "groq" | "local">("local");
+  const [serverWhisperAvailable, setServerWhisperAvailable] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
@@ -145,11 +146,13 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
     stopSpeaking();
     baseInputBeforeSpeechRef.current = inputQuery.trim();
 
-    // Preferred path: Groq Whisper Large V3 Turbo (supports Hindi, English & Hinglish accurately!)
+    // Preferred path: Groq Whisper Large V3 Turbo (browser key OR secure server-side /api/transcribe on Vercel!)
     const activeKey = getActiveApiKey();
+    const canUseWhisper =
+      (Boolean(activeKey) && activeKey.startsWith("gsk_")) ||
+      serverWhisperAvailable;
     if (
-      activeKey &&
-      activeKey.startsWith("gsk_") &&
+      canUseWhisper &&
       typeof navigator !== "undefined" &&
       navigator.mediaDevices?.getUserMedia &&
       typeof MediaRecorder !== "undefined"
@@ -312,11 +315,32 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
 
   useEffect(() => {
     const existing = getActiveApiKey();
-    setHasApiKey(Boolean(existing));
     if (existing) {
+      setHasApiKey(true);
       setActiveProvider(existing.startsWith("gsk_") ? "groq" : "grok");
-    } else {
-      setActiveProvider("local");
+      setServerWhisperAvailable(existing.startsWith("gsk_"));
+      return;
+    }
+
+    setHasApiKey(false);
+    setActiveProvider("local");
+    setServerWhisperAvailable(false);
+
+    // On Vercel / localhost, detect whether server-side GROK_API_KEY is configured (never exposes the key!)
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    if (basePath === "" && isOpen) {
+      fetch("/api/ai/status")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((info) => {
+          if (info?.configured) {
+            setHasApiKey(true);
+            setActiveProvider(info.provider === "groq" ? "groq" : "grok");
+            setServerWhisperAvailable(Boolean(info.whisperAvailable));
+          }
+        })
+        .catch(() => {
+          // Static host or offline — stay on Local KB
+        });
     }
   }, [isOpen]);
 
@@ -373,12 +397,32 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
         window.localStorage.setItem(GROK_STORAGE_KEY, trimmed);
         setHasApiKey(true);
         setActiveProvider(trimmed.startsWith("gsk_") ? "groq" : "grok");
+        setServerWhisperAvailable(trimmed.startsWith("gsk_"));
         playSuccess();
       } else {
         window.localStorage.removeItem(GROK_STORAGE_KEY);
         const envKey = getActiveApiKey("");
-        setHasApiKey(Boolean(envKey));
-        setActiveProvider(envKey ? (envKey.startsWith("gsk_") ? "groq" : "grok") : "local");
+        if (envKey) {
+          setHasApiKey(true);
+          setActiveProvider(envKey.startsWith("gsk_") ? "groq" : "grok");
+          setServerWhisperAvailable(envKey.startsWith("gsk_"));
+        } else {
+          setHasApiKey(false);
+          setActiveProvider("local");
+          setServerWhisperAvailable(false);
+          if ((process.env.NEXT_PUBLIC_BASE_PATH || "") === "") {
+            fetch("/api/ai/status")
+              .then((r) => (r.ok ? r.json() : null))
+              .then((info) => {
+                if (info?.configured) {
+                  setHasApiKey(true);
+                  setActiveProvider(info.provider === "groq" ? "groq" : "grok");
+                  setServerWhisperAvailable(Boolean(info.whisperAvailable));
+                }
+              })
+              .catch(() => {});
+          }
+        }
       }
     }
     setApiKeyInput("");
@@ -674,9 +718,8 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
                     </button>
                   </div>
                   <p className="mt-1.5 font-mono text-[9px] text-hud-muted">
-                    Stored only in your browser localStorage. Leave empty and click Save Key to clear. Or set{" "}
-                    <code className="text-primary">NEXT_PUBLIC_GROK_API_KEY</code> in{" "}
-                    <code className="text-primary">.env.local</code>.
+                    Stored only in your browser localStorage. Leave empty and click Save Key to clear. On Vercel, set server-side{" "}
+                    <code className="text-primary">GROK_API_KEY</code> in Environment Variables (never exposed to browsers).
                   </p>
                 </motion.form>
               )}
