@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import {
   Cpu,
   Layers,
@@ -45,7 +45,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Palette,
 };
 
-// Modern Circular Orbital Ring Gauge (NO flat bars, NO rectangular cards!)
+// Modern Circular Orbital Ring Gauge — Live Fill-Up Loader + Continuous Orbit & Energy Sweep!
 const OrbitalSkillGauge: React.FC<{
   skill: SkillItem;
   index: number;
@@ -54,19 +54,63 @@ const OrbitalSkillGauge: React.FC<{
 }> = ({ skill, index, isActive, onHover }) => {
   const { playHover } = useAudio();
   const Icon = ICON_MAP[skill.icon] || Cpu;
+  const gaugeRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(gaugeRef, { once: false, amount: 0.25 });
+  const [displayPct, setDisplayPct] = useState(0);
 
-  const size = 86;
+  const size = 90;
   const stroke = 4.5;
-  const radius = (size - stroke * 2) / 2;
+  const radius = (size - stroke * 2) / 2 - 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (skill.proficiency / 100) * circumference;
+  const offset = circumference - (displayPct / 100) * circumference;
 
-  // Endpoint angle (in degrees) for the glowing orbiting tip dot
-  const tipAngle = (skill.proficiency / 100) * 360 - 90;
+  // Endpoint angle tracks the live animated arc head!
+  const tipAngle = (displayPct / 100) * 360;
   const gradId = `skill-ring-${index}-${skill.name.replace(/[^a-z0-9]/gi, "")}`;
+  const spinDir = index % 2 === 0 ? 360 : -360;
+  const outerDuration = 12 + (index % 4) * 3;
+  const sweepDuration = 2.8 + (index % 5) * 0.45;
+
+  // Smooth animated counter + ring loader whenever gauge enters view or filter changes
+  useEffect(() => {
+    if (!isInView) {
+      setDisplayPct(0);
+      return;
+    }
+
+    let raf = 0;
+    let startTimer = 0;
+    const target = skill.proficiency;
+    const duration = 1150;
+    const delayMs = Math.min(index * 65, 520);
+
+    startTimer = window.setTimeout(() => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        // Smooth easeOutCubic
+        const eased = 1 - Math.pow(1 - t, 3);
+        setDisplayPct(eased * target);
+        if (t < 1) {
+          raf = window.requestAnimationFrame(tick);
+        } else {
+          setDisplayPct(target);
+        }
+      };
+      raf = window.requestAnimationFrame(tick);
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.cancelAnimationFrame(raf);
+    };
+  }, [isInView, skill.proficiency, index]);
+
+  const roundedPct = Math.round(displayPct);
 
   return (
     <motion.div
+      ref={gaugeRef}
       layout
       initial={{ opacity: 0, scale: 0.72, y: 18 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -89,11 +133,35 @@ const OrbitalSkillGauge: React.FC<{
         }`}
       />
 
-      {/* Dual-Ring SVG Radial Gauge */}
+      {/* Live Dual-Ring SVG Radial Gauge */}
       <div
         className="relative flex items-center justify-center"
         style={{ width: size, height: size }}
       >
+        {/* Continuously Rotating Outer Dashed Orbit Ring */}
+        <motion.svg
+          aria-hidden="true"
+          width={size}
+          height={size}
+          animate={{ rotate: spinDir }}
+          transition={{ duration: outerDuration, repeat: Infinity, ease: "linear" }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius + 5.5}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.1}
+            strokeDasharray="3 6"
+            className={`transition-colors duration-300 ${
+              isActive ? "text-primary/80" : "text-primary/35"
+            }`}
+          />
+        </motion.svg>
+
+        {/* Main Progress SVG */}
         <svg
           width={size}
           height={size}
@@ -109,20 +177,6 @@ const OrbitalSkillGauge: React.FC<{
             </linearGradient>
           </defs>
 
-          {/* Outer Subtle Dashed Orbit Track */}
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius + 4}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1}
-            strokeDasharray="2 5"
-            className={`transition-colors duration-300 ${
-              isActive ? "text-primary/65" : "text-primary/20"
-            }`}
-          />
-
           {/* Base Track */}
           <circle
             cx={size / 2}
@@ -134,8 +188,8 @@ const OrbitalSkillGauge: React.FC<{
             className="text-primary/15"
           />
 
-          {/* Animated Progress Arc */}
-          <motion.circle
+          {/* Live Loading Progress Arc (0% -> target%) */}
+          <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
@@ -144,18 +198,41 @@ const OrbitalSkillGauge: React.FC<{
             strokeWidth={isActive ? stroke + 1 : stroke}
             strokeLinecap="round"
             strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            whileInView={{ strokeDashoffset: offset }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 1.0,
-              delay: index * 0.04,
-              ease: "easeOut",
-            }}
+            strokeDashoffset={offset}
           />
         </svg>
 
-        {/* Glowing Tip Dot at End of Progress Arc */}
+        {/* Continuously Sweeping Energy Comet Along Progress Ring */}
+        <motion.svg
+          aria-hidden="true"
+          width={size}
+          height={size}
+          animate={{ rotate: 360 }}
+          transition={{
+            duration: sweepDuration,
+            repeat: Infinity,
+            ease: "linear",
+            delay: index * 0.18,
+          }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.85)"
+            strokeWidth={stroke - 1.5}
+            strokeLinecap="round"
+            strokeDasharray={`${circumference * 0.12} ${circumference * 0.88}`}
+            style={{
+              filter: "drop-shadow(0 0 6px var(--primary))",
+              opacity: isActive ? 0.95 : 0.65,
+            }}
+          />
+        </motion.svg>
+
+        {/* Glowing Tip Dot Travelling at the Live Head of the Progress Arc */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -163,19 +240,26 @@ const OrbitalSkillGauge: React.FC<{
             transform: `rotate(${tipAngle}deg)`,
           }}
         >
-          <span
-            className={`block mx-auto -mt-[1px] h-2 w-2 rounded-full transition-all duration-300 ${
+          <motion.span
+            animate={{ scale: [1, 1.38, 1], opacity: [0.85, 1, 0.85] }}
+            transition={{
+              duration: 1.6,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: index * 0.12,
+            }}
+            className={`block mx-auto h-2.5 w-2.5 rounded-full ${
               isActive
-                ? "bg-white shadow-[0_0_12px_var(--primary)] scale-125"
-                : "bg-primary-light shadow-[0_0_6px_var(--primary)]"
+                ? "bg-white shadow-[0_0_14px_var(--primary)]"
+                : "bg-primary-light shadow-[0_0_8px_var(--primary)]"
             }`}
             style={{
-              marginTop: `${stroke - 1}px`,
+              marginTop: `${size / 2 - radius - 5}px`,
             }}
           />
         </div>
 
-        {/* Center Icon + Mastery % */}
+        {/* Center Icon + Live Counting Mastery % */}
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
           <Icon
             className={`h-4 w-4 transition-all duration-300 ${
@@ -189,7 +273,7 @@ const OrbitalSkillGauge: React.FC<{
               isActive ? "text-hud-text" : "text-primary"
             }`}
           >
-            {skill.proficiency}%
+            {roundedPct}%
           </span>
         </div>
       </div>

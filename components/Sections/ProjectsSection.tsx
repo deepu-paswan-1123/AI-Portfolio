@@ -26,11 +26,239 @@ const SHORT_LABELS: Record<string, string> = {
   "05": "INFINITY BYTE",
 };
 
+// Unique Mechanical Shutter-Boot + Slot-Roll + Hollow-Echo + Viewfinder Heading
+// (Distinct from Hero float, About bob, Skills 3D tilt, Certs blur-type, Testimonials sine wave, Awards scramble, Contact laser-tracking)
+const FeaturedProductionHeading: React.FC<{
+  activeIndex: number;
+  total: number;
+  autoRotate: boolean;
+}> = ({ activeIndex, total, autoRotate }) => {
+  const headingRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [loadPct, setLoadPct] = useState(0);
+  const [rollCycle, setRollCycle] = useState(0);
+
+  useEffect(() => {
+    const el = headingRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+        } else {
+          setInView(false);
+          setLoadPct(0);
+          setRollCycle(0);
+        }
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // Crisp 0% -> 100% reel boot loader on arrival
+  useEffect(() => {
+    if (!inView) return;
+    let raf = 0;
+    const start = performance.now();
+    const duration = 1150;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setLoadPct(Math.round(eased * 100));
+      if (t < 1) raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [inView]);
+
+  // Periodic mechanical departure-board slot-roll on "PRODUCTION"
+  useEffect(() => {
+    if (!inView) return;
+    const id = window.setInterval(() => {
+      setRollCycle((c) => c + 1);
+    }, 4800);
+    return () => window.clearInterval(id);
+  }, [inView]);
+
+  const featuredChars = "FEATURED".split("");
+
+  return (
+    <div ref={headingRef} className="relative">
+      {/* Live Reel Boot Telemetry Strip */}
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <div className="inline-flex items-center gap-2 cut-corner-button border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.22em] text-primary uppercase shadow-[0_0_16px_var(--glow)]">
+          <Orbit className="h-3.5 w-3.5 animate-spin-slow" />
+          <span>03 // 3D ORBITAL SHOWCASE • {total} LIVE</span>
+        </div>
+
+        <div className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-primary/90 uppercase">
+          <span className="tabular-nums">{loadPct < 100 ? `LOADING ${loadPct}%` : "REEL SYNCED 100%"}</span>
+          <span className="relative h-[4px] w-20 overflow-hidden rounded-full bg-primary/20">
+            <motion.span
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary-deep via-primary to-primary-light shadow-[0_0_10px_var(--primary)]"
+              initial={{ width: "0%" }}
+              animate={{ width: `${loadPct}%` }}
+              transition={{ duration: 0.12, ease: "linear" }}
+            />
+          </span>
+        </div>
+      </div>
+
+      {/* Main Kinetic Heading with Hollow Wireframe Echo + Shutter Curtain + Slot-Roll + Brackets */}
+      <div className="relative inline-block">
+        {/* Drifting Hollow Blueprint Wireframe Echo Behind Title */}
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: [-6, 6, -6], y: [3, -2, 3], opacity: [0.18, 0.34, 0.18] }}
+          transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none select-none absolute -top-2 left-0.5 font-display font-black uppercase tracking-[0.03em] leading-[1.06] whitespace-nowrap"
+          style={{
+            fontSize: "clamp(2rem, 4.8vw, 3.5rem)",
+            WebkitTextStroke: "1px var(--primary)",
+            color: "transparent",
+          }}
+        >
+          FEATURED
+        </motion.div>
+
+        <h2
+          aria-label="FEATURED PRODUCTION WORK"
+          className="relative z-10 font-display font-black uppercase tracking-[0.03em] leading-[1.06] flex flex-wrap items-center gap-x-3.5 gap-y-1 select-none"
+          style={{
+            fontSize: "clamp(2rem, 4.8vw, 3.5rem)",
+            perspective: "900px",
+          }}
+        >
+          {/* Word 1: FEATURED — Horizontal Shutter Reveal + Sequential Mechanical Slot-Roll */}
+          <motion.span
+            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0 }}
+            animate={
+              inView
+                ? { clipPath: "inset(0 0% 0 0)", opacity: 1 }
+                : { clipPath: "inset(0 100% 0 0)", opacity: 0 }
+            }
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="inline-flex overflow-hidden py-0.5"
+          >
+            {featuredChars.map((ch, idx) => (
+              <motion.span
+                key={`feat-${idx}-${rollCycle}`}
+                initial={
+                  rollCycle === 0
+                    ? { y: "105%", opacity: 0 }
+                    : { y: "0%" }
+                }
+                animate={
+                  !inView
+                    ? { y: "105%", opacity: 0 }
+                    : rollCycle === 0
+                    ? { y: "0%", opacity: 1 }
+                    : { y: ["0%", "-110%", "110%", "0%"], opacity: 1 }
+                }
+                transition={{
+                  duration: rollCycle === 0 ? 0.55 : 0.65,
+                  delay: rollCycle === 0 ? 0.08 + idx * 0.055 : idx * 0.045,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="inline-block text-hud-text drop-shadow-[0_0_16px_var(--glow)]"
+              >
+                {ch}
+              </motion.span>
+            ))}
+          </motion.span>
+
+          {/* Word 2: PRODUCTION — Opposite-Side Curtain + Mechanical 3D Drum Flip */}
+          <motion.span
+            initial={{ clipPath: "inset(0 0 0 100%)", opacity: 0 }}
+            animate={
+              inView
+                ? { clipPath: "inset(0 0 0 0%)", opacity: 1 }
+                : { clipPath: "inset(0 0 0 100%)", opacity: 0 }
+            }
+            transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative inline-flex overflow-hidden py-0.5"
+          >
+            <motion.span
+              key={`prod-${rollCycle}`}
+              initial={{ rotateX: rollCycle === 0 ? -90 : 0 }}
+              animate={
+                !inView
+                  ? { rotateX: -90 }
+                  : rollCycle === 0
+                  ? { rotateX: 0 }
+                  : { rotateX: [0, 90, -90, 0] }
+              }
+              transition={{
+                duration: 0.72,
+                delay: rollCycle === 0 ? 0.32 : 0.15,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              style={{ transformStyle: "preserve-3d", transformOrigin: "50% 50%" }}
+              className="inline-block text-primary drop-shadow-[0_0_24px_var(--glow)]"
+            >
+              PRODUCTION
+            </motion.span>
+          </motion.span>
+
+          {/* Word 3: WORK — Locked Inside Breathing Camera Viewfinder Brackets [ WORK ] */}
+          <motion.span
+            initial={{ opacity: 0, scale: 0.82 }}
+            animate={
+              inView
+                ? { opacity: 1, scale: 1 }
+                : { opacity: 0, scale: 0.82 }
+            }
+            transition={{ duration: 0.55, delay: 0.45, ease: "easeOut" }}
+            className="inline-flex items-center gap-1.5"
+          >
+            <motion.span
+              animate={{ x: [-4, 1, -4], opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+              className="font-mono font-light text-primary"
+            >
+              [
+            </motion.span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-light via-hud-text to-primary glow-text">
+              WORK
+            </span>
+            <motion.span
+              animate={{ x: [4, -1, 4], opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+              className="font-mono font-light text-primary"
+            >
+              ]
+            </motion.span>
+          </motion.span>
+        </h2>
+      </div>
+
+      {/* Live Orbit Cycle Sync Rail (fills 0 -> 100% smoothly for each active project slide) */}
+      <div className="relative mt-3 h-[3px] w-56 sm:w-96 overflow-hidden bg-primary/15 rounded-full">
+        {autoRotate ? (
+          <motion.div
+            key={`orbit-bar-${activeIndex}`}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 3.8, ease: "linear" }}
+            style={{ transformOrigin: "left" }}
+            className="h-full w-full bg-gradient-to-r from-primary-deep via-primary to-primary-light shadow-[0_0_14px_var(--primary)]"
+          />
+        ) : (
+          <div className="h-full w-1/3 rounded-full bg-primary/50" />
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const ProjectsSection: React.FC = () => {
   const { projects } = portfolioData;
   const total = projects.length;
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
   const dragStartXRef = useRef<number | null>(null);
   const router = useRouter();
   const { playClick, playHover, playLaser } = useAudio();
@@ -52,20 +280,22 @@ export const ProjectsSection: React.FC = () => {
     router.push(`/project/${projectId}`);
   };
 
-  // Gentle auto-orbit every 5.5s when enabled
+  // Continuous auto-orbit every 3.8s by default (never gets permanently stuck on hover!)
   useEffect(() => {
-    if (!autoRotate) return;
+    if (!autoRotate || isDragging) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
-    }, 5500);
+    }, 3800);
     return () => window.clearInterval(timer);
-  }, [autoRotate, total]);
+  }, [autoRotate, isDragging, total]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStartXRef.current = e.clientX;
+    setIsDragging(true);
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
+    setIsDragging(false);
     if (dragStartXRef.current === null) return;
     const delta = e.clientX - dragStartXRef.current;
     dragStartXRef.current = null;
@@ -111,48 +341,13 @@ export const ProjectsSection: React.FC = () => {
       <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[620px] w-[960px] rounded-full bg-primary/10 blur-[150px]" />
 
       <div className="relative z-10 max-w-7xl mx-auto">
-        {/* Animated Title Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: "easeOut" }}
-          className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5"
-        >
-          <div>
-            <div className="mb-3 inline-flex items-center gap-2 cut-corner-button border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.22em] text-primary uppercase shadow-[0_0_16px_var(--glow)]">
-              <Orbit className="h-3.5 w-3.5 animate-spin-slow" />
-              <span>03 // 3D ORBITAL SHOWCASE • {total} LIVE</span>
-            </div>
-
-            <motion.h2
-              animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-              style={{
-                backgroundImage:
-                  "linear-gradient(120deg, var(--text) 0%, var(--light) 35%, var(--primary) 65%, var(--text) 100%)",
-                backgroundSize: "220% auto",
-                fontSize: "clamp(2rem, 4.8vw, 3.5rem)",
-              }}
-              className="font-display font-black uppercase tracking-[0.03em] leading-[1.05] text-transparent bg-clip-text glow-text"
-            >
-              FEATURED PRODUCTION WORK
-            </motion.h2>
-
-            {/* Laser Beam Divider */}
-            <div className="relative mt-3 h-[2px] w-48 sm:w-80 overflow-hidden bg-primary/20 rounded-full">
-              <motion.div
-                animate={{ x: ["-100%", "240%"] }}
-                transition={{
-                  duration: 2.8,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  repeatDelay: 0.4,
-                }}
-                className="h-full w-1/2 bg-gradient-to-r from-transparent via-primary-light to-transparent shadow-[0_0_14px_var(--primary)]"
-              />
-            </div>
-          </div>
+        {/* Unique Shutter-Boot / Slot-Roll / Viewfinder Title Header */}
+        <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+          <FeaturedProductionHeading
+            activeIndex={activeIndex}
+            total={total}
+            autoRotate={autoRotate}
+          />
 
           {/* Orbit Controls */}
           <div className="flex items-center gap-2.5 self-start md:self-end">
@@ -173,13 +368,14 @@ export const ProjectsSection: React.FC = () => {
               <span>{autoRotate ? "ORBIT ON" : "ORBIT PAUSED"}</span>
             </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* ── 3D REVOLVING HOLOGRAPHIC CYLINDER STAGE ── */}
         <div
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
-          onMouseEnter={() => setAutoRotate(false)}
+          onPointerCancel={() => setIsDragging(false)}
+          onPointerLeave={() => setIsDragging(false)}
           className="relative flex flex-col items-center justify-center pt-4 pb-10 select-none cursor-grab active:cursor-grabbing"
           style={{ perspective: "1600px" }}
         >
