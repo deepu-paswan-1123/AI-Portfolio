@@ -76,10 +76,20 @@ STRICT RULES:
      ![10th Secondary Marksheet (RBSE 2019)](${BASE_PATH}/documents/10th-marksheet-2019.jpg)
    - 12th / Senior Secondary Marksheet (2021):
      ![12th Senior Secondary Marksheet (RBSE 2021)](${BASE_PATH}/documents/12th-marksheet-2021.jpg)
+   - 11th / Class 11 Marksheet (2019-20):
+     ![11th Senior Secondary Marksheet (2020)](${BASE_PATH}/documents/11th-marksheet-2020.jpg)
+   - 9th / Class 9 Marksheet (2017-18):
+     ![9th Secondary Marksheet (2018)](${BASE_PATH}/documents/9th-marksheet-2018.jpg)
+   - 8th / Class 8 Board Certificate (2016-17):
+     ![8th Board Elementary Education Certificate (2017)](${BASE_PATH}/documents/8th-marksheet-2017.jpg)
    - Sports / Merit / Cricket / Kabbadi Certificate:
      ![SGI Certificate of Merit (Cricket & Kabbadi 2025)](${BASE_PATH}/documents/merit-certificate-2025.jpg)
    - PiZone Experience Letter:
      ![PiZone Infotech Experience Letter](${BASE_PATH}/documents/pizone-experience-letter.jpg)
+   - Domino's Junior Pizza Maker Training Certificate (10-12-2022):
+     ![Domino's Junior Pizza Maker Certificate (2022)](${BASE_PATH}/documents/dominos-certificate-2022.jpg)
+   - Bhartiya Sanskriti Gyan Pariksha Certificate (Class 8, 2016-17):
+     ![Bhartiya Sanskriti Gyan Pariksha Certificate (2016-17)](${BASE_PATH}/documents/bhartiya-sanskriti-certificate-2017.jpg)
 5. LANGUAGE RULE: Always reply in the SAME language the user asks in — if they ask in Hindi (Devanagari) or Hinglish, reply naturally in Hindi/Hinglish; if they ask in English, reply in English.
 6. Keep replies clear, friendly, well-formatted with concise bullet points when helpful, and use Markdown bolding/links where appropriate.
 
@@ -218,13 +228,55 @@ Soft Skills: Leadership, Writing, Public Speaking
    - Total: 519 / 600 | Percentage: 86.50% | Result: FIRST DIVISION
    - Date of Issue: 03-06-2019 | Place: Ajmer | Secretary: Meghna Choudhary
 
-4. Earlier Schooling (Academic History — Self-Reported):
-   - Class 11th: 89%
-   - Class 9th: 88%
-   - Class 8th: A Grade
+4. 11th / Class XI Progress Report - 2019-20 (Department of Education, Rajasthan)
+   - Marksheet Image: ${BASE_PATH}/documents/11th-marksheet-2020.jpg
+   - School: SETH G.L.BIHANI S.D.SR.SEC.SCHOOL, SGNR (Sri Ganganagar)
+   - Class & Section: XI B | Roll No.: 11202 | S.R. No.: 35850 | DOB: 07/10/2003
+   - Subject-wise Marks (Unit Tests I/II/III = 30, Half Yearly = 70; Weighted: Tests 20 + HY 50 + Co-curricular/Overall 30 = 100):
+     * Hindi Compulsory: UT 9+9+10=28/30, HY 59/70 | Weighted: 19+43+29 = 91 / 100
+     * English Compulsory: UT 10+10+10=30/30, HY 57/70 | Weighted: 20+41+29 = 90 / 100
+     * Physics: UT 9+8+10=27/30, HY Th 32 + Pr 20 = 52/70 | Weighted: 18+38+29 = 85 / 100
+     * Chemistry: UT 10+10+10=30/30, HY Th 35 + Pr 19 = 54/70 | Weighted: 20+39+29 = 88 / 100
+     * Mathematics: UT 10+6+10=26/30, HY 60/70 | Weighted: 18+43+29 = 90 / 100
+   - Grand Totals: UT I 48/50 (96%), UT II 43/50 (86%), UT III 50/50 (100%), UT Total 141/150 (94.00%), HY Th 243 + Pr 39 = 282/350 (80.57%), Weighted Tests 95/100 (95%), HY 204/250 (81.6%), Co-curr 145/150 (96.67%)
+   - Total: 444 / 500 | Official Percentage: 88.80%
+   - Jeevan Kaushal (Life Skills): Assessment-1 28/30, Assessment-2 28/30, Assessment-3 28/40 = 84 / 100 | Grade: A
+   - Result: Promoted (कमोन्नत) | Division: I (First) | Rank: 3 | Attendance: 150 / 190 | Declared: 10/04/2020
+
+5. 9th / Class IX Progress Report - Session 2017-18
+   - Marksheet Image: ${BASE_PATH}/documents/9th-marksheet-2018.jpg
+   - School: SHRI GIRDHARI LAL SR. SEC. SCHOOL, HANUMAN NAGAR, 5-E CHHOTI, SRI GANGANAGAR (Code: 240310)
+   - Exam: Main Exam | Class & Section: 9 'A' | Roll No.: 907 | S.R. No.: 2152 | DOB: Tue. 07 Oct. 2003
+   - Subject-wise Marks (First 10, Second 10, Third 10, H.Y. 70, Total Tests+HYE 100, Annual 100, Subject Total 200):
+     * Hindi: 9+10+9+55=83, Annual 92 -> 175 / 200 (D - Distinction)
+     * English: 10+7+10+54=81, Annual 91 -> 172 / 200 (D)
+     * Punjabi: 10+7+10+60=87, Annual 89 -> 176 / 200 (D)
+     * Science: 10+10+10+51=81, Annual 87 -> 168 / 200 (D)
+     * Social Science: 10+10+10+64=94, Annual 92 -> 186 / 200 (D)
+     * Mathematics: 9+9+10+65=93, Annual 88 -> 181 / 200 (D)
+   - Totals: First 58/60 (96.67%), Second 53/60 (88.33%), Third 59/60 (98.33%), H.Y. 349/420 (83.10%), Tests+HYE 519/600 (86.50%), Annual 539/600 (89.83%)
+   - Grand Total: 1058 / 1200 | Official Percentage: 88.17%
+   - Additional/Grading Subjects:
+     * Socially Useful Projects: 10+9+10+61=90, Annual 90 -> 180 / 200 (Grade A)
+     * Ph. and Health Edu.: 18+15+24+36=93, Annual 91 -> 184 / 200 (Grade A)
+     * Foundation of IT: 10+10+9+68=97, Annual 96 -> 193 / 200 (Grade A)
+     * S.U.P.W.: Compls 24/25, Opt 43/45, Camp 27/30 -> 94 / 100 (Grade A)
+     * Art Education: Theory 23/25, Practical 28/30 + 29/30, Assignment 15/15 -> 95 / 100 (Grade A)
+   - Result: PASS | Division: FIRST | Rank: 2 | Declared: 30-04-2018
+
+6. 8th Class Board Certificate (Elementary Education Completion) - Session 2016-17
+   - Marksheet Image: ${BASE_PATH}/documents/8th-marksheet-2017.jpg
+   - Certificate No.: 0226186 | School Entry No.: 0009 | Enrollment No.: 0946699 | Centre Code: 24129 | U-DISE: 8010118709
+   - School: PVT. SHRI GIRDHARILAL M. SEN SEC SCHOOL, 5.E CHHOTI, SRI GANGANAGAR (Principal Code: 1240310)
+   - Subject-wise Grades: Hindi A+, English A, Science A, Social Science B, Mathematics A, Third Language (Punjabi) A+
+   - Overall Grade: A
+   - Co-curricular Grades: Work Experience A+, Health & Physical Education A+, Art Education A+
+   - Date of Issue: 07-06-2017
+
+7. Earlier Schooling (Self-Reported):
    - Class 7th: 91%
 
-5. Competitive Examination:
+8. Competitive Examination:
    - NDA Examination (2021): Appeared for the National Defence Academy (NDA) examination in 2021.
 
 === OFFICIAL EXPERIENCE LETTER (PiZone Infotech Solution Pvt. Ltd) ===
@@ -252,6 +304,15 @@ Soft Skills: Leadership, Writing, Public Speaking
   * Awarded to: Deepu, B.Tech IIIrd Year Student
   * Achievement: Outstanding performance in Cricket and Kabbadi
   * Date: 20/03/2025 | Signatory: Director Principal
+- Domino's Junior Pizza Maker Certificate (10-12-2022) — Image: ${BASE_PATH}/documents/dominos-certificate-2022.jpg
+  * Organizer: Domino's Pizza / Jubilant FoodWorks
+  * Awarded to: Deepu during college training for hands-on store experience (dough flipping, sauce, cheese & toppings)
+  * Date: 10 December 2022 (10-12-22) | Signed by Store Manager
+- Bhartiya Sanskriti Gyan Pariksha Certificate (Year 2016-17, Class 8) — Image: ${BASE_PATH}/documents/bhartiya-sanskriti-certificate-2017.jpg
+  * Organizer: Gayatri Teerth, Shantikunj, Haridwar (Akhil Vishwa Gayatri Pariwar)
+  * Roll No.: 2842 | Ref: 0581 / 9 | School: Girdhari Lal Sen Sec School, Hanuman Nagar, Sri Ganganagar
+  * Achievement: Best Category (श्रेष्ठ श्रेणी — 51 to 80 marks range) in cultural & moral values exam
+  * Signatory: Shailbala Pandya (Head, Akhil Vishwa Gayatri Pariwar)
 
 === PUBLIC GITHUB REPOSITORIES (https://github.com/deepu-paswan-1123) ===
 ${PUBLIC_GITHUB_REPOS.map((r) => `- ${r.name} (${r.lang}): ${r.desc} — https://github.com/deepu-paswan-1123/${r.name}`).join("\n")}
@@ -567,12 +628,59 @@ export function queryDeepuAI(userQuery: string): AIResponse {
       answer: `**Competitive Examination**\n\n• Deepu appeared for the **NDA (National Defence Academy) Examination in 2021**.`,
     };
   }
-  if (query.includes("7th") || query.includes("8th") || query.includes("9th") || query.includes("11th")) {
+  if (query.includes("domino") || query.includes("pizza")) {
+    return {
+      category: "general",
+      confidence: 0.97,
+      source: "local",
+      answer: `**Domino's Junior Pizza Maker Certificate (10-12-2022)**\n\n• Awarded to **Deepu** by **Domino's Pizza / Jubilant FoodWorks** during college training.\n• Hands-on store experience: dough flipping, tomato sauce, cheese & toppings.\n• **Date:** 10 December 2022 (signed by Store Manager)\n\n![Domino's Junior Pizza Maker Certificate (2022)](${BASE_PATH}/documents/dominos-certificate-2022.jpg)`,
+    };
+  }
+  if (
+    query.includes("sanskriti") ||
+    query.includes("gyan") ||
+    query.includes("gyanpeeth") ||
+    query.includes("bsgp") ||
+    query.includes("shantikunj") ||
+    query.includes("gayatri")
+  ) {
+    return {
+      category: "general",
+      confidence: 0.97,
+      source: "local",
+      answer: `**Bhartiya Sanskriti Gyan Pariksha (2016–17, Class 8)**\n\n• **Roll No.:** 2842 | **Ref:** 0581 / 9\n• **Position:** **Best Category (श्रेष्ठ श्रेणी — 51–80 marks)**\n• **Organizer:** Gayatri Teerth, Shantikunj, Haridwar (Akhil Vishwa Gayatri Pariwar)\n\n![Bhartiya Sanskriti Gyan Pariksha Certificate (2016-17)](${BASE_PATH}/documents/bhartiya-sanskriti-certificate-2017.jpg)`,
+    };
+  }
+  if (query.includes("11th") || query.includes("xi ")) {
+    return {
+      category: "education",
+      confidence: 0.98,
+      source: "local",
+      answer: `**11th Class Progress Report — 2019–20 (Class XI B)**\n\n• **Marks:** 444 / 500 (**88.80%**, First Division, **Rank 3**)\n• **Roll No.:** 11202 | **S.R. No.:** 35850 | **School:** Seth G.L. Bihani S.D. Sr. Sec. School, Sri Ganganagar\n• **Subjects:** Hindi 91, English 90, Maths 90, Chemistry 88, Physics 85\n• **Jeevan Kaushal:** 84 / 100 (**Grade A**) | **Attendance:** 150 / 190 | **Declared:** 10/04/2020\n\n![11th Senior Secondary Marksheet (2020)](${BASE_PATH}/documents/11th-marksheet-2020.jpg)`,
+    };
+  }
+  if (query.includes("9th") || query.includes("ix ")) {
+    return {
+      category: "education",
+      confidence: 0.98,
+      source: "local",
+      answer: `**9th Class Progress Report — 2017–18 (Class 9 'A')**\n\n• **Marks:** 1058 / 1200 (**88.17%**, First Division, **Rank 2**)\n• **Roll No.:** 907 | **S.R. No.:** 2152 | **School:** Shri Girdhari Lal Sr. Sec. School, SGNR\n• **Subjects (out of 200):** Social Science 186D, Maths 181D, Punjabi 176D, Hindi 175D, English 172D, Science 168D\n• **Additional:** FIT 193/200 (A), Health & PE 184/200 (A), SUP 180/200 (A), SUPW 94/100 (A), Art Ed. 95/100 (A)\n• **Declared:** 30-04-2018\n\n![9th Secondary Marksheet (2018)](${BASE_PATH}/documents/9th-marksheet-2018.jpg)`,
+    };
+  }
+  if (query.includes("8th") && !query.includes("sem")) {
+    return {
+      category: "education",
+      confidence: 0.98,
+      source: "local",
+      answer: `**8th Board Elementary Education Certificate — 2016–17**\n\n• **Overall Grade:** **A** | **Cert. No.:** 0226186 | **Enrollment:** 0946699 | **Issue Date:** 07-06-2017\n• **Subjects:** Hindi A+, Punjabi A+, English A, Science A, Maths A, Social Science B\n• **Co-Curricular:** Work Experience A+, Health & Physical Ed. A+, Art Education A+\n\n![8th Board Elementary Education Certificate (2017)](${BASE_PATH}/documents/8th-marksheet-2017.jpg)`,
+    };
+  }
+  if (query.includes("7th")) {
     return {
       category: "education",
       confidence: 0.96,
       source: "local",
-      answer: `**School Academic History (Deepu Paswan)**\n\n• **Class 7th:** **91%**\n• **Class 8th:** **A Grade**\n• **Class 9th:** **88%**\n• **Class 10th:** **86.50%** (519/600, RBSE 2019)\n• **Class 11th:** **89%**\n• **Class 12th:** **95.80%** (479/500, RBSE 2021 Science)`,
+      answer: `**School Academic History (Deepu Paswan)**\n\n• **Class 7th:** **91%**\n• **Class 8th:** **Overall Grade A** (Cert. No. 0226186)\n• **Class 9th:** **88.17%** (1058/1200, Rank 2)\n• **Class 10th:** **86.50%** (519/600, RBSE 2019)\n• **Class 11th:** **88.80%** (444/500, Rank 3)\n• **Class 12th:** **95.80%** (479/500, RBSE 2021 Science)`,
     };
   }
 
@@ -598,7 +706,7 @@ export function queryDeepuAI(userQuery: string): AIResponse {
 
 • **Email**: [${RESUME_KNOWLEDGE_BASE.email}](mailto:${RESUME_KNOWLEDGE_BASE.email})
 • **Mobile**: [${RESUME_KNOWLEDGE_BASE.phone}](tel:${RESUME_KNOWLEDGE_BASE.phone})
-• **LinkedIn**: [LinkedIn Profile](${RESUME_KNOWLEDGE_BASE.linkedin})
+• **LinkedIn**: [linkedin.com/in/deepu-paswan-6b7532294](${RESUME_KNOWLEDGE_BASE.linkedin})
 • **GitHub**: [github.com/deepu-paswan-1123](${RESUME_KNOWLEDGE_BASE.github})
 • **Portfolio**: [${RESUME_KNOWLEDGE_BASE.portfolio}](${RESUME_KNOWLEDGE_BASE.portfolio})
 • **Location**: ${RESUME_KNOWLEDGE_BASE.location}`,

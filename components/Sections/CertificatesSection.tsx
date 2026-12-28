@@ -134,6 +134,71 @@ const CREDENTIALS: CredentialItem[] = [
     details:
       "MERN Stack • React.js • Node.js • OpenAI Integration • Real-Time WebSockets",
   },
+  {
+    id: "09",
+    title: "11th Senior Secondary (Science)",
+    shortTitle: "11TH RBSE",
+    issuer: "Seth G.L. Bihani S.D. Sr. Sec. School, SGNR",
+    date: "APR 2020",
+    credentialId: "ROLL 11202 • SR 35850",
+    kind: "MARKSHEET",
+    highlight: "88.80% • 444/500 • RANK 3",
+    details:
+      "Hindi 91 • English 90 • Maths 90 • Chemistry 88 • Physics 85 • Jeevan Kaushal 84/100 (Grade A) • First Division",
+    image: `${BASE_PATH}/documents/11th-marksheet-2020.jpg`,
+  },
+  {
+    id: "10",
+    title: "9th Secondary Examination",
+    shortTitle: "9TH GRADE",
+    issuer: "Shri Girdhari Lal Sr. Sec. School, SGNR",
+    date: "APR 2018",
+    credentialId: "ROLL 907 • SR 2152",
+    kind: "MARKSHEET",
+    highlight: "88.17% • 1058/1200 • RANK 2",
+    details:
+      "Social Science 186D • Maths 181D • Punjabi 176D • Hindi 175D • English 172D • Science 168D • FIT 193/200 (A) • First Division",
+    image: `${BASE_PATH}/documents/9th-marksheet-2018.jpg`,
+  },
+  {
+    id: "11",
+    title: "8th Board Elementary Education Certificate",
+    shortTitle: "8TH BOARD",
+    issuer: "Rajasthan Elementary Education Board",
+    date: "JUN 2017",
+    credentialId: "SR 0226186 • ENR 0946699",
+    kind: "MARKSHEET",
+    highlight: "OVERALL GRADE A",
+    details:
+      "Hindi A+ • Punjabi A+ • English A • Science A • Maths A • Social Science B • Work Exp. A+ • Health & PE A+ • Art Ed. A+",
+    image: `${BASE_PATH}/documents/8th-marksheet-2017.jpg`,
+  },
+  {
+    id: "12",
+    title: "Domino's Junior Pizza Maker Certificate",
+    shortTitle: "DOMINO'S",
+    issuer: "Domino's Pizza / Jubilant FoodWorks",
+    date: "DEC 2022",
+    credentialId: "10-12-2022",
+    kind: "MERIT",
+    highlight: "TRAINING CERTIFICATE",
+    details:
+      "Hands-on Domino's Pizza store training • Dough flipping, sauce, cheese & toppings • Signed by Store Manager",
+    image: `${BASE_PATH}/documents/dominos-certificate-2022.jpg`,
+  },
+  {
+    id: "13",
+    title: "Bhartiya Sanskriti Gyan Pariksha",
+    shortTitle: "BSGP 2017",
+    issuer: "Gayatri Teerth, Shantikunj, Haridwar",
+    date: "2016–17",
+    credentialId: "ROLL 2842 • REF 0581/9",
+    kind: "MERIT",
+    highlight: "BEST CATEGORY (श्रेष्ठ)",
+    details:
+      "Class 8 National Moral & Cultural Values Exam • Best Category (51–80 Marks) • Akhil Vishwa Gayatri Pariwar",
+    image: `${BASE_PATH}/documents/bhartiya-sanskriti-certificate-2017.jpg`,
+  },
 ];
 
 // Unique Hologram-Seal Stamp + Skew Ribbon + Rotating Emblem + Watermark Ripple Heading
@@ -313,7 +378,7 @@ export const CertificatesSection: React.FC = () => {
           >
             {[0, 1].map((dup) => (
               <span key={dup} className="pr-10">
-                8.82 CGPA BTU  •  95.80% 12TH RBSE  •  86.50% 10TH RBSE  •  PIZONE SOFTWARE ENGINEER  •  3 INTERNSHIPS  •  SGI CRICKET CAPTAIN  •  RS-CIT 75%  •  
+                8.82 CGPA BTU  •  95.80% 12TH  •  88.80% 11TH  •  86.50% 10TH  •  88.17% 9TH  •  8TH GRADE A  •  PIZONE ENGINEER  •  3 INTERNSHIPS  •  SGI CRICKET CAPTAIN  •  DOMINO'S 2022  •  BSGP BEST  •  RS-CIT 75%  •  
               </span>
             ))}
           </motion.div>
@@ -329,7 +394,7 @@ export const CertificatesSection: React.FC = () => {
               onPointerDown={handlePointerDown}
               onPointerUp={handlePointerUp}
               className="relative w-full flex flex-col items-center justify-center py-4 sm:py-6 select-none cursor-grab active:cursor-grabbing"
-              style={{ perspective: "1200px" }}
+              style={{ perspective: "1450px" }}
             >
               {/* 3D Ring */}
               <div className="relative h-[280px] sm:h-[320px] w-full flex items-center justify-center">
@@ -341,7 +406,7 @@ export const CertificatesSection: React.FC = () => {
                     damping: 18,
                     mass: 1,
                   }}
-                  className="relative w-[195px] sm:w-[220px] h-[250px] sm:h-[280px]"
+                  className="relative w-[170px] sm:w-[192px] h-[225px] sm:h-[255px]"
                   style={{ transformStyle: "preserve-3d" }}
                 >
                   {CREDENTIALS.map((doc, idx) => {
@@ -368,24 +433,23 @@ export const CertificatesSection: React.FC = () => {
                           }
                         }}
                         style={{
-                          transform: `rotateY(${itemAngle}deg) translateZ(265px)`,
+                          transform: `rotateY(${itemAngle}deg) translateZ(340px)`,
                           backfaceVisibility: "hidden",
                         }}
                         className={`absolute inset-0 cursor-pointer overflow-hidden cut-corner-14 border transition-all duration-500 ${
                           isFront
-                            ? "border-primary bg-bg-secondary/95 shadow-[0_0_42px_var(--glow)] opacity-100"
-                            : "border-primary/30 bg-bg/85 opacity-55 hover:opacity-90"
+                            ? "border-primary bg-bg shadow-[0_0_42px_var(--glow)] opacity-100"
+                            : "border-primary/30 bg-bg/90 opacity-60 hover:opacity-95"
                         }`}
                       >
                         {doc.image ? (
-                          <div className="relative h-full w-full">
+                          <div className="relative h-full w-full bg-bg flex items-center justify-center p-1">
                             <img
                               src={doc.image}
                               alt={doc.title}
                               draggable={false}
-                              className="h-full w-full object-cover object-top"
+                              className="h-full w-full object-contain rounded-[6px]"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/20 to-bg/30" />
                           </div>
                         ) : (
                           <div className="h-full w-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,var(--glow),transparent_72%)]">
@@ -393,40 +457,14 @@ export const CertificatesSection: React.FC = () => {
                             <span className="font-mono text-[9px] tracking-[0.2em] text-primary uppercase">
                               VERIFIED
                             </span>
-                            <span className="font-display text-base font-black text-hud-text text-center">
+                            <span className="font-display text-sm font-black text-hud-text text-center">
                               {doc.highlight}
+                            </span>
+                            <span className="font-mono text-[9px] text-hud-muted text-center">
+                              {doc.shortTitle}
                             </span>
                           </div>
                         )}
-
-                        <div className="pointer-events-none absolute inset-0 scanlines opacity-20" />
-                        {isFront && (
-                          <motion.div
-                            animate={{ y: ["-5%", "110%"] }}
-                            transition={{
-                              duration: 2.2,
-                              repeat: Infinity,
-                              ease: "linear",
-                            }}
-                            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary-light to-transparent shadow-[0_0_14px_var(--primary)]"
-                          />
-                        )}
-                        <div className="absolute top-2 left-2.5 right-2.5 flex items-center justify-between font-mono text-[9px] text-primary">
-                          <span className="bg-bg/85 px-1.5 py-0.5 border border-primary/40">
-                            {doc.id}
-                          </span>
-                          <span className="bg-bg/85 px-1.5 py-0.5 border border-primary/30 text-hud-text">
-                            {doc.date}
-                          </span>
-                        </div>
-                        <div className="absolute bottom-2 left-2 right-2 bg-bg/90 border border-primary/40 p-2 backdrop-blur-md">
-                          <div className="font-mono text-[8.5px] text-primary truncate font-bold">
-                            {doc.highlight}
-                          </div>
-                          <div className="font-display text-[11px] font-bold text-hud-text truncate">
-                            {doc.shortTitle}
-                          </div>
-                        </div>
                       </div>
                     );
                   })}
@@ -535,7 +573,7 @@ export const CertificatesSection: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] text-primary uppercase">
                   <span className="truncate">{activeDoc.issuer}</span>
                   <span className="shrink-0 text-hud-muted">
-                    {activeDoc.id} / 0{total}
+                    {activeDoc.id} / {String(total).padStart(2, "0")}
                   </span>
                 </div>
 

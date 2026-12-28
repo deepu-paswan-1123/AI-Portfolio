@@ -120,14 +120,14 @@ export const portfolioData: PortfolioData = {
     stats: {
       experienceYears: "2+ YRS",
       projectsCount: "5+ LIVE",
-      certificatesCount: "2+ CERTS",
+      certificatesCount: "10+ DOCS",
       awardsCount: "8.82 GPA",
     },
     contact: {
       email: "paswandeepu140@gmail.com",
       phone: "+91-89553-72970",
       github: "https://github.com/deepu-paswan-1123",
-      linkedin: "https://www.linkedin.com/",
+      linkedin: "https://www.linkedin.com/in/deepu-paswan-6b7532294/",
       twitter: "https://github.com/deepu-paswan-1123",
       portfolioUrl: "https://dpportfolio87.netlify.app/",
       resumeUrl: "https://dpportfolio87.netlify.app/",
