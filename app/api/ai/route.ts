@@ -60,14 +60,14 @@ export async function POST(req: NextRequest) {
     (isGroq ? "llama-3.1-8b-instant" : "grok-2-latest");
 
   const safeHistory = history
-    .slice(-10)
+    .slice(-6)
     .filter(
       (t): t is { role: "user" | "assistant"; content: string } =>
         (t?.role === "user" || t?.role === "assistant") &&
         typeof t?.content === "string" &&
         t.content.trim().length > 0
     )
-    .map((t) => ({ role: t.role, content: t.content.slice(0, 2000) }));
+    .map((t) => ({ role: t.role, content: t.content.slice(0, 700) }));
 
   const apiMessages = [
     { role: "system", content: DEEPU_SYSTEM_PROMPT },
@@ -86,41 +86,59 @@ export async function POST(req: NextRequest) {
         model: modelId,
         messages: apiMessages,
         temperature: 0.2,
-        max_tokens: 600,
+        max_tokens: 450,
       }),
     });
 
   let response = await callChat(defaultModel);
   let errText = "";
 
-  if (response.status === 404) {
+  // Retry with best available model if default hits model_not_found (404), payload/TPM cap (413), or rate limit (429)
+  if (
+    response.status === 404 ||
+    response.status === 413 ||
+    response.status === 429
+  ) {
     errText = await response.text().catch(() => "");
-    if (errText.includes("model_not_found") || errText.includes("does not exist")) {
-      const modelsRes = await fetch(modelsEndpoint, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-      });
-      if (modelsRes.ok) {
-        const modelsData = await modelsRes.json();
-        const available: string[] = (modelsData?.data || [])
-          .map((m: { id?: string }) => m.id || "")
-          .filter(
-            (id: string) =>
-              id &&
-              !/whisper|tts|orpheus|guard|embed|playai|audio|speech|moderation/i.test(
-                id
-              )
-          );
+    console.error("[/api/ai] primary model failed", {
+      model: defaultModel,
+      status: response.status,
+      detail: errText.slice(0, 220),
+    });
 
-        const preferred = available.find((id) =>
-          /gpt-oss-120b|llama-3\.3|llama-3\.1-8b|gpt-oss-20b|qwen|mixtral|gemma|grok-3|grok-2|grok/i.test(
-            id
-          )
+    const modelsRes = await fetch(modelsEndpoint, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (modelsRes.ok) {
+      const modelsData = await modelsRes.json();
+      const available: string[] = (modelsData?.data || [])
+        .map((m: { id?: string }) => m.id || "")
+        .filter(
+          (id: string) =>
+            id &&
+            id !== defaultModel &&
+            !/whisper|tts|orpheus|guard|embed|playai|audio|speech|moderation/i.test(
+              id
+            )
         );
-        const fallbackModel = preferred || available[0];
-        if (fallbackModel) {
-          response = await callChat(fallbackModel);
-          errText = "";
-        }
+
+      const priority = [
+        /llama-3\.3-70b/i,
+        /openai\/gpt-oss-120b|gpt-oss-120b/i,
+        /llama-3\.1-8b/i,
+        /gpt-oss-20b/i,
+        /qwen|mixtral|gemma|grok-3|grok-2|grok/i,
+      ];
+      let fallbackModel: string | undefined;
+      for (const re of priority) {
+        fallbackModel = available.find((id) => re.test(id));
+        if (fallbackModel) break;
+      }
+      fallbackModel = fallbackModel || available[0];
+
+      if (fallbackModel) {
+        response = await callChat(fallbackModel);
+        errText = "";
       }
     }
   }
@@ -129,6 +147,10 @@ export async function POST(req: NextRequest) {
     if (!errText) {
       errText = await response.text().catch(() => "");
     }
+    console.error("[/api/ai] final upstream error", {
+      status: response.status,
+      detail: errText.slice(0, 240),
+    });
     return NextResponse.json(
       {
         error: `Upstream API error (${response.status}): ${
